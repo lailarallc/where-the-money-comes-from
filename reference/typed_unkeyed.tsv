@@ -6,7 +6,6 @@ file_line	printed	exact_value	meaning	source	kind	listed
 README.md:19	10 channels	10	channels modeled (6 retailers, 3 distributors, DTC)	src/data/channels.json list length	repo-export	no
 README.md:19	6 retailers	6	retailer count	reference/canonical_values.json universe.retailers.all_time	prose-only	no
 README.md:19	3 distributors	3	distributor count	reference/canonical_values.json universe.distributors.all_time	prose-only	no
-README.md:34	50 SKUs	50	SKU universe	reference/canonical_values.json universe.skus_total.all_time	prose-only	no
 README.md:34	5 product lines	5	product-line count	reference/canonical_values.json universe.product_lines.all_time	prose-only	no
 README.md:35	6 retailers	6	retailer count	reference/canonical_values.json universe.retailers.all_time	prose-only	no
 README.md:36	3 distributors	3	distributor count	reference/canonical_values.json universe.distributors.all_time	prose-only	no
@@ -25,5 +24,4 @@ src/data/scenarios.json:68	walmart_inflection_volume: 5314414	5314414	Walmart ze
 tests/test_canonical_regression.py:105	0.45 < margin < 0.55	49.56	blended contribution margin, 10 channels FY2024-2026 (asserted within 45-55%)	channels.json sum(contribution_dollars)/sum(revenue)	repo-export	no
 tests/test_canonical_regression.py:129	10	10	channels in snapshot.db (asserted)	untracked data/snapshot.db	warehouse-query	no
 tests/test_canonical_regression.py:55	10	10	channel count (asserted)	src/data/channels.json length	repo-export	no
-tests/test_canonical_regression.py:99	49.01%	49.01	canonical commercial contribution margin, all time (docstring)	reference/canonical_values.json margin.contribution_commercial_pct.all_time	prose-only	no
 tests/test_demo_golden.py:42	10	10	channel count (asserted)	src/data/channels.json length	repo-export	no
