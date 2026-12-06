@@ -88,6 +88,8 @@ export function WaterfallChart({ title, steps, ariaLabel }: WaterfallChartProps)
           Plot.ruleY([0]),
         ],
         x: {
+          // Waterfall order, not Plot's default alphabetical ordinal domain
+          domain: barData.map((d) => d.label),
           label: null,
           tickRotate: -35,
         },
