@@ -47,6 +47,16 @@ LABOUR_RATE = 35.00
 RETAILER_RECOVERIES = 158982.75
 RETAILER_CHARGEBACK_DOLLARS = 446200.06
 
+# Recorded dispute hours, all channels, FY2024-2026: SUM(dispute_labor_hours)
+# over retailer and distributor deductions with a dispute, from the earlier
+# pull embedded in channel-profitability-analysis before definition R
+# (the hours field of DISPUTE_DATA on origin/main, 6,565 disputes, about 1.8 h each). The
+# 2026-06-30 copy holds retailer hours only (9,798.87 h on 5,247 disputes), so
+# the all-channel figure comes from that earlier pull. Owner ruling 2026-12-05:
+# keep the 1.5 h assumption; the note says labour is likely understated.
+RECORDED_DISPUTE_HOURS_3YR = 12094.78
+DATA_COPY_DATE = "2026-06-30"
+
 REQUIRED_FIELDS = {
     "channel", "channel_type", "revenue",
     "contribution_dollars", "contribution_margin_pct",
@@ -120,6 +130,9 @@ def build_method(data: list[dict]) -> dict:
         "margin_before_labour_pct": pts(contribution + labour),
         "labour_hours_per_chargeback": LABOUR_HOURS_PER_CHARGEBACK,
         "labour_rate": LABOUR_RATE,
+        "recorded_dispute_hours_3yr": RECORDED_DISPUTE_HOURS_3YR,
+        "assumed_dispute_hours_3yr": round(labour / LABOUR_RATE, 2),
+        "data_copy_date": DATA_COPY_DATE,
         "deductions_basis": "before recoveries",
         "canon_pct": canon_pct,
         "bridge": [

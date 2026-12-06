@@ -55,3 +55,9 @@ def test_method_bridge_sums_to_the_canon():
     assert round(sum(r["pts"] for r in bridge[:-1]), 2) == canon_pct
     assert round(sum(r["amount"] for r in bridge[:-1]), 2) == bridge[-1]["amount"]
     assert METHOD["deductions_basis"] == "before recoveries"
+
+
+def test_method_note_states_recorded_hours_and_data_copy():
+    assert METHOD["recorded_dispute_hours_3yr"] > METHOD["assumed_dispute_hours_3yr"]
+    assert METHOD["assumed_dispute_hours_3yr"] == 5142.0  # 3,428 chargebacks x 1.5 h
+    assert METHOD["data_copy_date"] == "2026-06-30"
