@@ -17,11 +17,19 @@ export interface WaterfallChartProps {
   ariaLabel?: string
 }
 
+const OPERATING_COST_LABELS = new Set([
+  'COGS',
+  'Shipping & Fulfillment',
+  'Platform & Payment Fees',
+  'Promo Costs',
+  'Dispute Labour (assumption)',
+])
+
 function getBarColor(step: WaterfallStep, index: number): string {
   if (step.is_subtotal || step.is_total) return 'var(--color-navy)'
   if (index === 0) return 'var(--color-hk-35)'
   // Operating cost steps: reference grey. Distinct from trade deductions below.
-  if (step.label === 'COGS' || step.label === 'Promo Costs' || step.label === 'Dispute Overhead') {
+  if (OPERATING_COST_LABELS.has(step.label)) {
     return 'var(--color-reference)'
   }
   // Trade deductions: neutral muted blue. Brand red is reserved for thin rules

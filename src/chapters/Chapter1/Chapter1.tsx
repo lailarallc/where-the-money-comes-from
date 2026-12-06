@@ -63,7 +63,7 @@ const VIEW_CONFIG: Record<
     xLabel: 'Contribution Dollars',
     tickFormat: formatDollars,
     framing: `The same data, reframed by what each channel actually leaves in the business. The ${displayLabel('Walmart')} drops from first in revenue to third in contribution, behind the ${displayLabel('Whole Foods')} and the ${displayLabel('Kroger')}. The retail leaders, not distributors, surface as the highest-contribution channels.`,
-    footnote: 'Contribution dollars = gross revenue minus all trade deductions, promo costs, freight, and variable COGS. Fixed overhead excluded.',
+    footnote: 'Contribution dollars = gross revenue minus COGS, every deduction (before dispute recoveries), promo costs and, for DTC, shipping, fees, refunds and chargebacks, then an assumed dispute labour cost. See How contribution is measured, at the end.',
   },
   contribution_pct: {
     label: 'Contribution %',
@@ -73,7 +73,7 @@ const VIEW_CONFIG: Record<
     framing:
       'Retail channels earn roughly 51 cents per revenue dollar. Distributors earn 46 cents. The 5-point gap is structural — distributors buy at lower wholesale prices, so manufacturing cost consumes a larger share of every dollar.',
     footnote:
-      'Contribution margin % = contribution dollars divided by gross revenue. Figures are pre-overhead and pre-tax.',
+      'Contribution margin % = contribution dollars divided by gross revenue, after the assumed dispute labour. Figures exclude fixed overhead and tax.',
   },
 }
 

@@ -22,7 +22,8 @@ ROOT = Path(__file__).resolve().parent.parent
 CHANNELS = ROOT / "src" / "data" / "channels.json"
 CHAPTER2 = ROOT / "src" / "chapters" / "Chapter2" / "Chapter2.tsx"
 
-GOLDEN_SHA256_PREFIX = "bbad61f811d59d46"
+# Moved 2026-12-05 by contribution definition R (owner ruling)
+GOLDEN_SHA256_PREFIX = "c9139a44ee2dffa6"
 
 
 @pytest.fixture(scope="module")
@@ -45,14 +46,18 @@ def test_ten_channels(channels):
 def test_dtc_contribution_per_unit(channels):
     dtc = next(c for c in channels if c["channel"] == "DTC")
     assert dtc["channel_type"] == "dtc"
-    assert dtc["contribution_per_unit"] == 8.73
+    # R subtracts DTC shipping, platform fees, refunds and chargebacks (was 8.73)
+    assert dtc["contribution_per_unit"] == 5.56
+    assert dtc["contribution_margin_pct"] == 0.5218
 
 
-def test_dtc_is_labeled_pre_fee_not_fee_inclusive():
+def test_dtc_is_labeled_fee_inclusive():
     prose = CHAPTER2.read_text(encoding="utf-8")
-    # The honest DTC framing (Shawn's call while the after-fees basis is pending):
-    # DTC is stated pre-fee, and the "after every ... fee" phrasing is scoped to
-    # WHOLESALE channels, not DTC.
-    assert "before processing fees and fulfillment" in prose
+    # Definition R (owner ruling 2026-12-05) settled the after-fees basis: DTC
+    # contribution now subtracts shipping, platform fees, refunds and chargebacks,
+    # so the old pre-fee caveat must be gone and the fee-inclusive wording present.
+    assert "before processing fees and fulfillment" not in prose
+    assert "does not itemize" not in prose
+    assert "for DTC, after shipping, platform fees, refunds and chargebacks" in prose
     # DTC must not be claimed fee-inclusive.
     assert "DTC" in prose

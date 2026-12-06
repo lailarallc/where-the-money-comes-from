@@ -5,6 +5,8 @@
     "revenue": 10789650.0,
     "contribution_dollars": 5218339.02,
     "contribution_margin_pct": 0.4836,
+    "dispute_labour_dollars": 54967.5,
+    "contribution_margin_before_labour_pct": 0.4887,
     "units_shipped": 2802840,
     "contribution_per_unit": 1.86
   },
@@ -14,6 +16,8 @@
     "revenue": 10557622.8,
     "contribution_dollars": 5364282.38,
     "contribution_margin_pct": 0.5081,
+    "dispute_labour_dollars": 37327.5,
+    "contribution_margin_before_labour_pct": 0.5116,
     "units_shipped": 2650296,
     "contribution_per_unit": 2.02
   },
@@ -23,6 +27,8 @@
     "revenue": 9832363.68,
     "contribution_dollars": 5461185.02,
     "contribution_margin_pct": 0.5554,
+    "dispute_labour_dollars": 20580.0,
+    "contribution_margin_before_labour_pct": 0.5575,
     "units_shipped": 2211240,
     "contribution_per_unit": 2.47
   },
@@ -32,6 +38,8 @@
     "revenue": 9645587.52,
     "contribution_dollars": 4374525.97,
     "contribution_margin_pct": 0.4535,
+    "dispute_labour_dollars": 12390.0,
+    "contribution_margin_before_labour_pct": 0.4548,
     "units_shipped": 2789808,
     "contribution_per_unit": 1.57
   },
@@ -41,6 +49,8 @@
     "revenue": 8864325.12,
     "contribution_dollars": 4133606.44,
     "contribution_margin_pct": 0.4663,
+    "dispute_labour_dollars": 8452.5,
+    "contribution_margin_before_labour_pct": 0.4673,
     "units_shipped": 2507040,
     "contribution_per_unit": 1.65
   },
@@ -50,6 +60,8 @@
     "revenue": 8259744.72,
     "contribution_dollars": 4370423.08,
     "contribution_margin_pct": 0.5291,
+    "dispute_labour_dollars": 17430.0,
+    "contribution_margin_before_labour_pct": 0.5312,
     "units_shipped": 1956408,
     "contribution_per_unit": 2.23
   },
@@ -59,6 +71,8 @@
     "revenue": 6608810.88,
     "contribution_dollars": 3071195.26,
     "contribution_margin_pct": 0.4647,
+    "dispute_labour_dollars": 13230.0,
+    "contribution_margin_before_labour_pct": 0.4667,
     "units_shipped": 1790976,
     "contribution_per_unit": 1.71
   },
@@ -68,6 +82,8 @@
     "revenue": 6080585.28,
     "contribution_dollars": 3102099.35,
     "contribution_margin_pct": 0.5102,
+    "dispute_labour_dollars": 7297.5,
+    "contribution_margin_before_labour_pct": 0.5114,
     "units_shipped": 1526448,
     "contribution_per_unit": 2.03
   },
@@ -77,6 +93,8 @@
     "revenue": 5428616.16,
     "contribution_dollars": 2418503.27,
     "contribution_margin_pct": 0.4455,
+    "dispute_labour_dollars": 4567.5,
+    "contribution_margin_before_labour_pct": 0.4464,
     "units_shipped": 1616040,
     "contribution_per_unit": 1.5
   },
@@ -84,9 +102,11 @@
     "channel": "DTC",
     "channel_type": "dtc",
     "revenue": 566125.33,
-    "contribution_dollars": 463892.02,
-    "contribution_margin_pct": 0.8194,
+    "contribution_dollars": 295386.46,
+    "contribution_margin_pct": 0.5218,
+    "dispute_labour_dollars": 3727.5,
+    "contribution_margin_before_labour_pct": 0.5284,
     "units_shipped": 53125,
-    "contribution_per_unit": 8.73
+    "contribution_per_unit": 5.56
   }
 ]

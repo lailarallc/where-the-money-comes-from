@@ -1,0 +1,8 @@
+.method-note { max-width: 820px; }
+.method-note__prose { font-size: 15px; line-height: 1.6; margin-bottom: 14px; color: var(--color-text-primary); }
+.method-note__table { width: 100%; border-collapse: collapse; font-family: var(--font-sans); font-size: 13px; margin-top: 8px; }
+.method-note__table th,
+.method-note__table td { padding: 6px 10px; border-bottom: 1px solid var(--color-gridline); text-align: left; }
+.method-note__table th { font-weight: 600; }
+.method-note__table .method-note__num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.method-note__end td { font-weight: 600; }

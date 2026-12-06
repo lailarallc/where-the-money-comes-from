@@ -41,12 +41,22 @@ TYPE_LABELS: dict[str, str] = {
     "damaged":        "Damaged Goods",
     "pallet_fine":    "Pallet Fines",
     "late_delivery":  "Late Delivery",
+    "returns_refunds": "Returns & Refunds",
+    "chargebacks_dtc": "Chargebacks",
+    "shipping_fulfillment": "Shipping & Fulfillment",
+    "platform_payment_fees": "Platform & Payment Fees",
 }
+
+# DTC channel costs that are operating costs, not revenue adjustments: shown
+# after COGS rather than inside Net Revenue.
+DTC_OPERATING_TYPES = ["shipping_fulfillment", "platform_payment_fees"]
+LABOUR_LABEL = "Dispute Labour (assumption)"
 
 # Display order: trade types first, then compliance
 DEDUCTION_ORDER = [
     "promo_billback", "pricing_error", "short_ship", "slotting",
     "label_fine", "spoilage", "damaged", "pallet_fine", "late_delivery",
+    "returns_refunds", "chargebacks_dtc",
 ]
 
 
@@ -101,7 +111,7 @@ def build_waterfall(channel_name: str, channel: dict, ded_map: dict[str, float])
         })
 
     # Any deduction types not in DEDUCTION_ORDER (forward-compatible)
-    known = set(DEDUCTION_ORDER)
+    known = set(DEDUCTION_ORDER) | set(DTC_OPERATING_TYPES)
     for dtype, amount in ded_map.items():
         if dtype not in known:
             running -= amount
@@ -118,13 +128,22 @@ def build_waterfall(channel_name: str, channel: dict, ded_map: dict[str, float])
     running -= cogs
     steps.append({"label": "COGS", "value": round(-cogs, 2), "cumulative": round(running, 2)})
 
+    for dtype in DTC_OPERATING_TYPES:
+        amount = ded_map.get(dtype)
+        if amount is None:
+            continue
+        running -= amount
+        steps.append({"label": TYPE_LABELS[dtype], "value": round(-amount, 2), "cumulative": round(running, 2)})
+
     if promo > 0:
         running -= promo
         steps.append({"label": "Promo Costs", "value": round(-promo, 2), "cumulative": round(running, 2)})
 
     if overhead > 0:
+        # Margin before and after the labour assumption (owner ruling 2026-12-05)
+        steps.append({"label": "Before Dispute Labour", "value": 0, "cumulative": round(running, 2), "is_subtotal": True})
         running -= overhead
-        steps.append({"label": "Dispute Overhead", "value": round(-overhead, 2), "cumulative": round(running, 2)})
+        steps.append({"label": LABOUR_LABEL, "value": round(-overhead, 2), "cumulative": round(running, 2)})
 
     contribution = round(running, 2)
     steps.append({"label": "Contribution", "value": 0, "cumulative": contribution, "is_total": True})

@@ -180,7 +180,15 @@ DEDUCTIONS_RAW = {
         "damaged": (17656.49, 217), "pallet_fine": (18244.18, 215),
         "late_delivery": (19348.69, 212),
     },
-    "DTC": {},  # DTC has no trade deductions (no chargebacks, no slotting)
+    # DTC has no trade deductions; its channel costs sit in the same table
+    # (category 'dtc'). Values from the 2026-06-13 fct_dtc_orders /
+    # fct_dtc_chargebacks pull carried in channel-profitability-analysis.
+    "DTC": {
+        "shipping_fulfillment": (113885.24, 18497),
+        "platform_payment_fees": (30563.33, 18497),
+        "returns_refunds": (21966.79, 820),
+        "chargebacks_dtc": (2090.20, 71),
+    },
 }
 
 OVERHEAD_RATE = 35.00  # $/hr, fully loaded
@@ -237,6 +245,17 @@ QUARTERLY_DEDUCTIONS = {
 
 TRADE_TYPES = {"promo_billback", "pricing_error", "short_ship", "slotting"}
 COMPLIANCE_TYPES = {"label_fine", "spoilage", "damaged", "pallet_fine", "late_delivery"}
+# Contribution definition R (owner ruling 2026-12-05): DTC subtracts shipping
+# and fulfilment, platform and payment fees, refunds and chargebacks.
+DTC_COST_TYPES = {"shipping_fulfillment", "platform_payment_fees", "returns_refunds", "chargebacks_dtc"}
+
+
+def deduction_category(dtype: str) -> str:
+    if dtype in TRADE_TYPES:
+        return "trade"
+    if dtype in DTC_COST_TYPES:
+        return "dtc"
+    return "compliance"
 
 QUARTER_LABELS = {
     "2023-01-01": "Q1 2023", "2023-04-01": "Q2 2023",
@@ -279,7 +298,7 @@ def seed_snapshot(db: sqlite3.Connection) -> None:
     # Deductions
     for channel, ded_data in DEDUCTIONS_RAW.items():
         for dtype, (amount, count) in ded_data.items():
-            category = "trade" if dtype in TRADE_TYPES else "compliance"
+            category = deduction_category(dtype)
             cur.execute(
                 """
                 INSERT OR REPLACE INTO deductions
@@ -459,6 +478,30 @@ def live_export(db: sqlite3.Connection, query, source: str) -> None:
         ) combined ORDER BY channel, total_amount DESC;
     """)
 
+    # DTC channel costs (definition R): one row per cost type, same shape as
+    # the deduction rows above. Not run against the live DB at time of writing
+    # (production login failed 2026-12-05); column names follow fct_dtc_orders.
+    print("Fetching DTC channel costs…")
+    ded_rows += query("""
+        SELECT 'DTC' AS channel, deduction_type, event_count, total_amount FROM (
+            SELECT 'shipping_fulfillment' AS deduction_type, COUNT(*)::int AS event_count,
+                   ROUND(SUM(fulfillment_cost)::numeric, 2) AS total_amount
+            FROM public_marts.fct_dtc_orders
+            UNION ALL
+            SELECT 'platform_payment_fees', COUNT(*)::int,
+                   ROUND(SUM(COALESCE(processing_fee, 0) + COALESCE(platform_fee, 0))::numeric, 2)
+            FROM public_marts.fct_dtc_orders
+            UNION ALL
+            SELECT 'returns_refunds', SUM(refund_count)::int,
+                   ROUND(SUM(total_refund_amount)::numeric, 2)
+            FROM public_marts.fct_dtc_orders
+            UNION ALL
+            SELECT 'chargebacks_dtc', SUM(chargeback_count)::int,
+                   ROUND(SUM(total_chargeback_amount)::numeric, 2)
+            FROM public_marts.fct_dtc_orders
+        ) dtc;
+    """)
+
     # Quarterly revenue
     print("Fetching quarterly revenue…")
     qrev_rows = query("""
@@ -571,7 +614,7 @@ def live_export(db: sqlite3.Connection, query, source: str) -> None:
         dtype = row["deduction_type"]
         amount = float(row["total_amount"])
         count = int(row["event_count"])
-        category = "trade" if dtype in TRADE_TYPES else "compliance"
+        category = deduction_category(dtype)
         cur.execute(
             "INSERT OR REPLACE INTO deductions (channel, deduction_type, category, total_amount, event_count) VALUES (?, ?, ?, ?, ?)",
             (channel, dtype, category, amount, count),

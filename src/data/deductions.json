@@ -69,7 +69,13 @@
         "cumulative": 5273306.52
       },
       {
-        "label": "Dispute Overhead",
+        "label": "Before Dispute Labour",
+        "value": 0,
+        "cumulative": 5273306.52,
+        "is_subtotal": true
+      },
+      {
+        "label": "Dispute Labour (assumption)",
         "value": -54967.5,
         "cumulative": 5218339.02
       },
@@ -151,7 +157,13 @@
         "cumulative": 5401609.88
       },
       {
-        "label": "Dispute Overhead",
+        "label": "Before Dispute Labour",
+        "value": 0,
+        "cumulative": 5401609.88,
+        "is_subtotal": true
+      },
+      {
+        "label": "Dispute Labour (assumption)",
         "value": -37327.5,
         "cumulative": 5364282.38
       },
@@ -233,7 +245,13 @@
         "cumulative": 5481765.02
       },
       {
-        "label": "Dispute Overhead",
+        "label": "Before Dispute Labour",
+        "value": 0,
+        "cumulative": 5481765.02,
+        "is_subtotal": true
+      },
+      {
+        "label": "Dispute Labour (assumption)",
         "value": -20580.0,
         "cumulative": 5461185.02
       },
@@ -290,7 +308,13 @@
         "cumulative": 4386915.97
       },
       {
-        "label": "Dispute Overhead",
+        "label": "Before Dispute Labour",
+        "value": 0,
+        "cumulative": 4386915.97,
+        "is_subtotal": true
+      },
+      {
+        "label": "Dispute Labour (assumption)",
         "value": -12390.0,
         "cumulative": 4374525.97
       },
@@ -347,7 +371,13 @@
         "cumulative": 4142058.94
       },
       {
-        "label": "Dispute Overhead",
+        "label": "Before Dispute Labour",
+        "value": 0,
+        "cumulative": 4142058.94,
+        "is_subtotal": true
+      },
+      {
+        "label": "Dispute Labour (assumption)",
         "value": -8452.5,
         "cumulative": 4133606.44
       },
@@ -429,7 +459,13 @@
         "cumulative": 4387853.08
       },
       {
-        "label": "Dispute Overhead",
+        "label": "Before Dispute Labour",
+        "value": 0,
+        "cumulative": 4387853.08,
+        "is_subtotal": true
+      },
+      {
+        "label": "Dispute Labour (assumption)",
         "value": -17430.0,
         "cumulative": 4370423.08
       },
@@ -506,7 +542,13 @@
         "cumulative": 3084425.26
       },
       {
-        "label": "Dispute Overhead",
+        "label": "Before Dispute Labour",
+        "value": 0,
+        "cumulative": 3084425.26,
+        "is_subtotal": true
+      },
+      {
+        "label": "Dispute Labour (assumption)",
         "value": -13230.0,
         "cumulative": 3071195.26
       },
@@ -583,7 +625,13 @@
         "cumulative": 3109396.85
       },
       {
-        "label": "Dispute Overhead",
+        "label": "Before Dispute Labour",
+        "value": 0,
+        "cumulative": 3109396.85,
+        "is_subtotal": true
+      },
+      {
+        "label": "Dispute Labour (assumption)",
         "value": -7297.5,
         "cumulative": 3102099.35
       },
@@ -640,7 +688,13 @@
         "cumulative": 2423070.77
       },
       {
-        "label": "Dispute Overhead",
+        "label": "Before Dispute Labour",
+        "value": 0,
+        "cumulative": 2423070.77,
+        "is_subtotal": true
+      },
+      {
+        "label": "Dispute Labour (assumption)",
         "value": -4567.5,
         "cumulative": 2418503.27
       },
@@ -661,25 +715,51 @@
         "cumulative": 566125.33
       },
       {
+        "label": "Returns & Refunds",
+        "value": -21966.79,
+        "cumulative": 544158.54
+      },
+      {
+        "label": "Chargebacks",
+        "value": -2090.2,
+        "cumulative": 542068.34
+      },
+      {
         "label": "Net Revenue",
         "value": 0,
-        "cumulative": 566125.33,
+        "cumulative": 542068.34,
         "is_subtotal": true
       },
       {
         "label": "COGS",
         "value": -98505.81,
-        "cumulative": 467619.52
+        "cumulative": 443562.53
       },
       {
-        "label": "Dispute Overhead",
+        "label": "Shipping & Fulfillment",
+        "value": -113885.24,
+        "cumulative": 329677.29
+      },
+      {
+        "label": "Platform & Payment Fees",
+        "value": -30563.33,
+        "cumulative": 299113.96
+      },
+      {
+        "label": "Before Dispute Labour",
+        "value": 0,
+        "cumulative": 299113.96,
+        "is_subtotal": true
+      },
+      {
+        "label": "Dispute Labour (assumption)",
         "value": -3727.5,
-        "cumulative": 463892.02
+        "cumulative": 295386.46
       },
       {
         "label": "Contribution",
         "value": 0,
-        "cumulative": 463892.02,
+        "cumulative": 295386.46,
         "is_total": true
       }
     ]

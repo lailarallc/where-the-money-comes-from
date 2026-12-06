@@ -6,6 +6,7 @@ import { Chapter2 } from './chapters/Chapter2/Chapter2'
 import { Chapter3 } from './chapters/Chapter3/Chapter3'
 import { Chapter4 } from './chapters/Chapter4/Chapter4'
 import { Chapter5 } from './chapters/Chapter5/Chapter5'
+import { MethodNote } from './components/MethodNote'
 import './App.css'
 
 function App() {
@@ -62,6 +63,14 @@ function App() {
               <h2 className="chapter-heading">The Capital Allocation Question</h2>
             </div>
             <Chapter5 />
+          </section>
+
+          <section id="method" className="chapter-section">
+            <div className="chapter-sticky-header">
+              <span className="chapter-number">Method</span>
+              <h2 className="chapter-heading">How contribution is measured</h2>
+            </div>
+            <MethodNote />
           </section>
         </ChapterLayout>
       </main>

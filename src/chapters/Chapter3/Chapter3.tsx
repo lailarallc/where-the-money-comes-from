@@ -3,7 +3,7 @@ import * as Plot from '@observablehq/plot'
 import { PlotChart } from '../../components/PlotChart'
 import { WaterfallChart } from './WaterfallChart'
 import { DataTable } from '../../components/DataTable'
-import { formatDollars } from '../../utils/format'
+import { formatDollars, formatPercent } from '../../utils/format'
 import { displayName } from '../../utils/displayLabel'
 import type { UseChannelSelectionReturn } from '../../hooks/useChannelSelection'
 import channelsData from '../../data/channels.json'
@@ -33,6 +33,12 @@ function getHKColor(index: number, total: number): string {
 }
 
 type DeductionsKey = keyof typeof deductionsData
+
+function labourMarginLine(channel: string): string {
+  const row = channelsData.find((c) => c.channel === channel)
+  if (!row) return ''
+  return `${displayName(channel)}: ${formatPercent(row.contribution_margin_before_labour_pct)} margin before assumed dispute labour, ${formatPercent(row.contribution_margin_pct)} after`
+}
 
 function getDeductionSteps(channel: string) {
   const key = channel as DeductionsKey
@@ -156,8 +162,10 @@ export function Chapter3({ selection }: Chapter3Props) {
       </div>
 
       <p className="ch3-footnote prose">
-        Contribution dollars = gross revenue minus all trade deductions, slotting, chargebacks,
-        freight, variable COGS, promo costs, and dispute overhead. Source: Cinderhaven FY2024–2026 channel P&amp;L.
+        Contribution dollars = gross revenue minus all deductions (before dispute recoveries), COGS, promo
+        costs, DTC shipping, fees, refunds and chargebacks, and dispute labour. Dispute labour is an
+        assumption: 1.5 hours at $35 for every chargeback, disputed or not. Source: Cinderhaven FY2024–2026
+        channel P&amp;L.
       </p>
 
       <DataTable
@@ -165,6 +173,8 @@ export function Chapter3({ selection }: Chapter3Props) {
         columns={[
           { key: 'channel', label: 'Channel', format: (v) => displayName(v as string) },
           { key: 'contribution_dollars', label: 'Contribution Dollars', format: (v) => formatDollars(v as number) },
+          { key: 'contribution_margin_before_labour_pct', label: 'Margin before labour', format: (v) => formatPercent(v as number) },
+          { key: 'contribution_margin_pct', label: 'Margin after assumed labour', format: (v) => formatPercent(v as number) },
         ]}
         data={sortedByContribution as Record<string, unknown>[]}
       />
@@ -176,6 +186,12 @@ export function Chapter3({ selection }: Chapter3Props) {
               ? `Deduction Structure: ${displayName(selected)} vs ${displayName(comparisonChannel)}`
               : `Deduction Structure: ${displayName(selected)}`}
           </h3>
+
+          <p className="ch3-footnote prose" data-testid="labour-margin-line">
+            {labourMarginLine(selected)}
+            {showSideBySide && comparisonChannel ? `. ${labourMarginLine(comparisonChannel)}` : ''}.
+            Dispute labour is an assumption: 1.5 hours at $35 for every chargeback, disputed or not.
+          </p>
 
           <div className={showSideBySide ? 'ch3-waterfall-grid' : undefined}>
             <WaterfallChart
