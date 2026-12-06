@@ -92,6 +92,14 @@ Each entry:
 
 ---
 
+### 2026-12-05 — Contribution is definition R; labour stays an assumption
+- **Decision (owner ruling):** Contribution = revenue − COGS − all deductions (before recoveries) − promo (`fct_promotions`) − DTC shipping, platform fees, refunds, chargebacks − dispute labour. Labour = chargebacks × 1.5 h × $35, shown as its own step with margin before and after. Both tools agree to the cent; the canon (49.01%) is unchanged and bridged in the method note.
+- **Why:** The two tools subtracted different costs and gave different margins for the same channel. Recorded hours (12,095 h all channels, earlier pull; ~1.8 h per dispute, synthetic) were not adopted: they are on the data model 2.0 list and switching would move every figure a second time. The note says labour is likely understated.
+- **Calls made by Claude, for review:** the all-channel recorded-hours figure comes from the earlier pull because the 2026-06-30 copy holds retailer hours only; fixed the Chapter 3 waterfall's alphabetical step order and the sr-only table that pushed the page to 1,870px (both on main before this work). The 2026-06-29 "do not rely on GitHub Actions" entry may be stale now that secrets are org-level; the 2026-12-05 deploy ran through Actions.
+- **Do not:** Do not type a margin figure into page copy; read it from the generated JSON. Do not subtract net-of-recovery deductions without the owner's ruling.
+
+---
+
 ## Reversed / Superseded
 
 When a decision is overturned:
