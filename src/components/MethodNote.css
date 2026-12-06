@@ -6,3 +6,9 @@
 .method-note__table th { font-weight: 600; }
 .method-note__table .method-note__num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .method-note__end td { font-weight: 600; }
+@media (max-width: 480px) {
+  .method-note__table { font-size: 12px; }
+  .method-note__table th,
+  .method-note__table td { padding: 6px 4px; }
+  .method-note__table th.method-note__num { white-space: normal; }
+}

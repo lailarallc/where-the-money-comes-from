@@ -78,6 +78,12 @@
   border-width: 0;
 }
 
+/* A table ignores width: 1px and sizes to its content, so a wide sr-only
+   table pushed the page sideways (1,870px at desktop, zoomed out on phones). */
+table.sr-only {
+  display: block;
+}
+
 /* ─── Print styles ──────────────────────────────────────────────────── */
 
 @media print {
