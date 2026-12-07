@@ -148,3 +148,15 @@ work.
 **Next:** Rotate `CLOUDFLARE_API_TOKEN` in GitHub repo secrets to restore CI/CD, or continue local deploys. Project overdue for `/improve audit-only` (last audit: 2026-05-26).
 
 ---
+
+## 2026-12-06 21:30
+
+**Started from:** Contribution margins differed from the channel tool; owner ruled definition R with six conditions.
+
+**Did:** Moved to definition R (73a7452: promo from fct_promotions, gross deductions, DTC costs, labour as its own assumption step, bridge to canon 49.01%). Owner's three fixes: method note adds recorded vs assumed dispute hours (12,095 vs 5,142) and the 2026-06-30 data-copy line (44f284d). Browser check at 1440/375 found and fixed: Ch3 waterfall sorted alphabetically (0a087c2, Plot ordinal domain), page 1,870px wide from table.sr-only and method table overflow on phone (9cd6878). Both pre-existed on live. DECISIONS ab08049. Merged on owner's "merge it"; deployed via GitHub Actions (works again). data/snapshot.db with DTC rows now in main checkout (gitignored); old copy in session scratchpad.
+
+**State:** Both tools live on definition R; canon unchanged at 49.01%. CI green on both mains (capital ab08049, channel 705e87b). Worktrees and fix branches removed. Not verified: figures against the live DB (needs a password; owner accepted as unverified); refresh_data.fetch_r_inputs SQL never run against a real DB; -0.19 pt residual to canon not split; disputes_filed constants unsourced. Live sites checked by curl only, not visually.
+
+**Next:** Owner edits three posts, the work page and the five "trade spend is not yet in the data" lines, then says "push". Tracked open items: split the -0.19 pt residual; source disputes_filed; run fetch_r_inputs against the DB when a credentialed session exists; capital Ch3 on phone - "$5.0M" axis label overlaps "Contribution Dollars ->" and waterfall labels are tiny (pre-existing).
+
+---

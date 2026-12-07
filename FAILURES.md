@@ -111,6 +111,42 @@ quarto" or "scope, scrollytelling, decoration"]
 
 **What we tried instead:** Ran `npx wrangler login` locally (browser OAuth), then `npx wrangler pages deploy dist --project-name capital-lailarallc`. Deployed successfully. Adopting local deploys until the GitHub secret is rotated.
 
-**Status:** Open — GitHub Actions deploy still broken. Local deploys work.
+**Status:** Resolved 2026-12-06 — org-level CLOUDFLARE_API_TOKEN; the Actions deploy of ab08049 succeeded.
 
 **Tags:** cloudflare, deploy, github-actions, api-token, wrangler, ci-cd
+
+### 2026-12-06 - Observable Plot sorted the Chapter 3 waterfall alphabetically
+
+**Attempted:** Rendering the Ch3 contribution waterfall with an ordinal x scale built from step labels.
+
+**Why it didn't work:** Plot sorts an ordinal domain alphabetically unless `domain` is given, so the steps rendered out of waterfall order. It was live this way before this session.
+
+**What we tried instead:** Set `x.domain: barData.map(d => d.label)` (0a087c2).
+
+**Status:** Resolved
+
+**Tags:** observable-plot, ordinal, domain, waterfall, chart-order
+
+### 2026-12-06 - Screen-reader table made the page 1,870px wide
+
+**Attempted:** Hiding the chart data tables with the `.sr-only` pattern (width: 1px; overflow: hidden).
+
+**Why it didn't work:** A `<table>` ignores `width: 1px`; it sizes to content. The page was 1,870px wide on desktop and zoomed out on phones, live before this session.
+
+**What we tried instead:** Added `table.sr-only { display: block; }` (9cd6878). Check `document.documentElement.scrollWidth` against the viewport at 1440 and 375.
+
+**Status:** Resolved
+
+**Tags:** css, sr-only, table, overflow, responsive, accessibility
+
+### 2026-12-06 - Unformatted JSX template left doubled braces and missing spaces
+
+**Attempted:** Inserting the method-note sentences into MethodNote.tsx from a string template.
+
+**Why it didn't work:** Template braces came through as `{{...}}` (Vite 500), and line-wrapped JSX dropped spaces ("12,095hours").
+
+**What we tried instead:** Stripped the extra braces; reflowed with explicit `{' '}`. Render in a browser after any JSX copy edit; tests did not catch either.
+
+**Status:** Resolved
+
+**Tags:** jsx, react, template, whitespace, vite
