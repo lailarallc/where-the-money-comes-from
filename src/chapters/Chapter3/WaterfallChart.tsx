@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import * as Plot from '@observablehq/plot'
 import { PlotChart } from '../../components/PlotChart'
 import { formatDollars } from '../../utils/format'
@@ -37,7 +37,34 @@ function getBarColor(step: WaterfallStep, index: number): string {
   return 'var(--color-navy-light)'
 }
 
+/** Wait this long after the last resize before redrawing. */
+const RESIZE_DEBOUNCE_MS = 150
+
 export function WaterfallChart({ title, steps, ariaLabel }: WaterfallChartProps) {
+  // The chart is drawn at its container's width (below), so it must be redrawn
+  // when that width changes, including crossing the 640px scroll breakpoint.
+  // sizeKey only drives the redraw; the draw reads the live width itself.
+  const wrapperRef = useRef<HTMLDivElement>(null)
+  const [sizeKey, setSizeKey] = useState('')
+
+  useEffect(() => {
+    const wrapper = wrapperRef.current
+    if (!wrapper || typeof ResizeObserver === 'undefined') return
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const observer = new ResizeObserver(() => {
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        // The scroll breakpoint is a viewport width, so key on that as well.
+        setSizeKey(`${wrapper.clientWidth}:${window.innerWidth <= 640}`)
+      }, RESIZE_DEBOUNCE_MS)
+    })
+    observer.observe(wrapper)
+    return () => {
+      clearTimeout(timer)
+      observer.disconnect()
+    }
+  }, [])
+
   const renderChart = useCallback(
     (container: HTMLDivElement) => {
       if (steps.length === 0) return null
@@ -123,11 +150,11 @@ export function WaterfallChart({ title, steps, ariaLabel }: WaterfallChartProps)
       return chart
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [steps]
+    [steps, sizeKey]
   )
 
   return (
-    <div className="waterfall-chart">
+    <div className="waterfall-chart" ref={wrapperRef}>
       <h3 className="waterfall-chart__title">{title}</h3>
       <PlotChart
         render={renderChart}

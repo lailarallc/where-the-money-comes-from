@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest'
-import { render } from '@testing-library/react'
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import { render, act } from '@testing-library/react'
 import { WaterfallChart } from './WaterfallChart'
 import type { WaterfallStep } from './WaterfallChart'
 
@@ -31,5 +31,39 @@ describe('WaterfallChart', () => {
       <WaterfallChart title="Walmart" steps={sampleSteps} />
     )
     expect(getByText('Walmart')).toBeTruthy()
+  })
+})
+
+describe('WaterfallChart resize redraw', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  it('redraws at the new container width after a debounced resize, and disconnects on unmount', () => {
+    vi.useFakeTimers()
+    let width = 900
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(() => width)
+    let fire: () => void = () => {}
+    const disconnect = vi.fn()
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(cb: () => void) { fire = cb }
+      observe() {}
+      disconnect() { disconnect() }
+    })
+
+    const { container, unmount } = render(<WaterfallChart title="T" steps={sampleSteps} />)
+    const svgWidth = () => container.querySelector('[data-chart-container] svg')?.getAttribute('width')
+    expect(svgWidth()).toBe('900')
+
+    width = 700
+    act(() => { fire() })
+    expect(svgWidth()).toBe('900') // debounced: not yet
+    act(() => { vi.advanceTimersByTime(200) })
+    expect(svgWidth()).toBe('700')
+
+    unmount()
+    expect(disconnect).toHaveBeenCalled()
   })
 })
