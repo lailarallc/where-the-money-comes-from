@@ -160,3 +160,13 @@ work.
 **Next:** Owner edits three posts, the work page and the five "trade spend is not yet in the data" lines, then says "push". Tracked open items: split the -0.19 pt residual; source disputes_filed; run fetch_r_inputs against the DB when a credentialed session exists; capital Ch3 on phone - "$5.0M" axis label overlaps "Contribution Dollars ->" and waterfall labels are tiny (pre-existing).
 
 ---
+
+## 2026-12-07 16:47 (wrap): Prompt B wording and display fixes
+
+**Started from:** Prompt B, job 5: axis titles overlapped tick labels at 375px.
+
+**Did:** PR #2 (`pb/narrow-375`). Margins widened for 13px text (all five chapter charts and the waterfall). Below 640px each chart keeps a 640px minimum and scrolls inside its box, so text renders at 12 to 13px (was 6.6px). Waterfall text is 12px at every width (owner ruling); the two waterfalls stack in one column (owner accepted); the waterfall redraws on resize via a debounced ResizeObserver, with a test.
+
+**State:** PR #2 open, not merged; vitest 53 pass; CI client-mode, drift x2, golden pass. Two local pytest items need the gitignored `data/snapshot.db`.
+
+**Next:** Owner reviews the stacked waterfalls at 1440 and merges PR #2. Remove worktree `where-the-money-comes-from-pb-375` after merge.

@@ -150,3 +150,15 @@ quarto" or "scope, scrollytelling, decoration"]
 **Status:** Resolved
 
 **Tags:** jsx, react, template, whitespace, vite
+
+### 2026-12-07 — Waterfall at 12px: side by side overlapped, matchMedia broke vitest
+
+**Attempted:** Raise waterfall text to 12px with the two waterfalls side by side, using window.matchMedia to pick the narrow mode.
+
+**Why it didn't work:** At about 534px each, 12px value labels across 16 steps overlapped (14 pairs). jsdom has no matchMedia, so 5 vitest tests failed.
+
+**What we tried instead:** Stacked the waterfalls in one column, drew at container width, used window.innerWidth <= 640 and a guarded ResizeObserver.
+
+**Status:** Resolved
+
+**Tags:** observable plot, waterfall, font size, jsdom, matchMedia, resize
