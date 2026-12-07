@@ -58,6 +58,8 @@ export function Chapter5() {
       y: { label: null },
       marginLeft: 210,
       marginRight: 100,
+      // Room for the axis title below the 13px tick labels; Plot's default 30px puts the title on top of them.
+      marginBottom: 46,
       style: {
         fontFamily: 'var(--font-sans)',
         fontSize: '13px',

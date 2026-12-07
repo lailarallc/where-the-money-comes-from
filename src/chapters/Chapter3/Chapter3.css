@@ -28,9 +28,12 @@
   color: var(--color-ink);
 }
 
+/* One column at every width: side by side, each chart was ~534px wide and
+   its 12px value labels overprinted at 16 steps. Stacked, the selected
+   channel sits directly above its comparison. */
 .ch3-waterfall-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 32px;
 }
 

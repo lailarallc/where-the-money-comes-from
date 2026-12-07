@@ -158,3 +158,27 @@ table.sr-only {
     font-size: 16px;
   }
 }
+
+/* ─── Charts on phones ─────────────────────────────────────────────── */
+
+/* Plot draws 640-unit SVGs that shrink to fit, so at 375px 13px chart text
+   rendered near 6.6px. Below the 640px mobile breakpoint each chart keeps
+   its full width and its container scrolls sideways (design system mobile
+   chart rule), so text renders at its authored size. Wider viewports are
+   untouched. */
+
+@media (max-width: 640px) {
+  [data-chart-container] {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  [data-chart-container] > svg {
+    min-width: 640px;
+  }
+
+  /* Grid item: without this it grows to the SVG and widens the page. */
+  .waterfall-chart {
+    min-width: 0;
+  }
+}

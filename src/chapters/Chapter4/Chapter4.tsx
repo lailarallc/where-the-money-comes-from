@@ -61,6 +61,8 @@ export function Chapter4() {
       },
       marginLeft: 80,
       height: 420,
+      // Room for the axis title below the 13px tick labels; Plot's default 30px puts the title on top of them.
+      marginBottom: 46,
     })
   }
 
