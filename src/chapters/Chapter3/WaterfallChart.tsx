@@ -98,6 +98,8 @@ export function WaterfallChart({ title, steps, ariaLabel }: WaterfallChartProps)
           tickFormat: formatDollars,
           grid: true,
         },
+        // Room for the y-axis title above the top tick label; Plot's default 20px puts it on the tick.
+        marginTop: 32,
         marginBottom: 80,
         marginLeft: 60,
         marginRight: 16,
