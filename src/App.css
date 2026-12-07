@@ -164,9 +164,8 @@ table.sr-only {
 /* Plot draws 640-unit SVGs that shrink to fit, so at 375px 13px chart text
    rendered near 6.6px. Below the 640px mobile breakpoint each chart keeps
    its full width and its container scrolls sideways (design system mobile
-   chart rule), so text renders at its authored size. The waterfall uses
-   10-11px text and is held at 768px so its labels reach 12px. Wider
-   viewports are untouched. */
+   chart rule), so text renders at its authored size. Wider viewports are
+   untouched. */
 
 @media (max-width: 640px) {
   [data-chart-container] {
@@ -176,10 +175,6 @@ table.sr-only {
 
   [data-chart-container] > svg {
     min-width: 640px;
-  }
-
-  .waterfall-chart [data-chart-container] > svg {
-    min-width: 768px;
   }
 
   /* Grid item: without this it grows to the SVG and widens the page. */

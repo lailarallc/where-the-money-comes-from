@@ -39,7 +39,7 @@ function getBarColor(step: WaterfallStep, index: number): string {
 
 export function WaterfallChart({ title, steps, ariaLabel }: WaterfallChartProps) {
   const renderChart = useCallback(
-    (_container: HTMLDivElement) => {
+    (container: HTMLDivElement) => {
       if (steps.length === 0) return null
 
       const barData = steps.map((step, i) => {
@@ -82,7 +82,10 @@ export function WaterfallChart({ title, steps, ariaLabel }: WaterfallChartProps)
             y: (d) => d.y2 + maxVal * 0.02,
             text: (d) => formatDollars(d.cumulative),
             textAnchor: 'middle',
-            fontSize: 10,
+            // Sit above the bar top rather than centred on it.
+            lineAnchor: 'bottom',
+            dy: -3,
+            fontSize: 12,
             fill: 'var(--color-text-primary)',
           }),
           Plot.ruleY([0]),
@@ -100,13 +103,18 @@ export function WaterfallChart({ title, steps, ariaLabel }: WaterfallChartProps)
         },
         // Room for the y-axis title above the top tick label; Plot's default 20px puts it on the tick.
         marginTop: 32,
-        marginBottom: 80,
+        // Fits the longest rotated step label at 12px.
+        marginBottom: 104,
         marginLeft: 60,
         marginRight: 16,
+        // Drawn at the container's own width so the SVG is not scaled down and
+        // text renders at its 12px design-system minimum. Below 640px the chart
+        // keeps 640px and its container scrolls (App.css).
+        width: window.innerWidth <= 640 ? 640 : container.clientWidth || 640,
         height: 320,
         style: {
           fontFamily: 'var(--font-sans)',
-          fontSize: '11px',
+          fontSize: '12px',
           background: 'transparent',
           overflow: 'visible',
         },
