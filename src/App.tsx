@@ -77,7 +77,7 @@ function App() {
 
       <footer className="app-footer">
         <div className="app-footer__inner">
-          <p>Built by <a href="https://lailarallc.com" className="footer-link">Lailara LLC</a> — data hygiene and analytics consulting for specialty food brands scaling into national retail.</p>
+          <p>Built by <a href="https://lailarallc.com" className="footer-link">Lailara LLC</a>: data hygiene and process hygiene.</p>
         </div>
       </footer>
     </div>
