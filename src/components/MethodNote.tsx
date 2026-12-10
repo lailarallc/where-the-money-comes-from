@@ -21,9 +21,9 @@ export function MethodNote() {
       <p className="method-note__prose prose">
         Dispute labour is an assumption, not a recorded cost: {method.labour_hours_per_chargeback} hours at $
         {method.labour_rate} for every chargeback, whether or not it was disputed. Chapter 3 shows it as its
-        own step. Across all channels, FY2024–2026, the margin is {method.margin_before_labour_pct.toFixed(2)}%
+        own step. Across all channels, FY2024-2026, the margin is {method.margin_before_labour_pct.toFixed(2)}%
         before it and {method.margin_pct.toFixed(2)}% after it. Recorded dispute hours in the data run higher: {Math.round(method.recorded_dispute_hours_3yr).toLocaleString('en-US')} hours across all
-        channels over FY2024–2026, in an earlier pull of the data, against{' '}
+        channels over FY2024-2026, in an earlier pull of the data, against{' '}
         {Math.round(method.assumed_dispute_hours_3yr).toLocaleString('en-US')} assumed here. Labour here is
         therefore likely understated.
       </p>
@@ -41,7 +41,7 @@ export function MethodNote() {
         <thead>
           <tr>
             <th>Step</th>
-            <th className="method-note__num">FY2024–2026 $</th>
+            <th className="method-note__num">FY2024-2026 $</th>
             <th className="method-note__num">Points of revenue</th>
           </tr>
         </thead>
