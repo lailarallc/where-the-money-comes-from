@@ -55,7 +55,7 @@ const VIEW_CONFIG: Record<
     xLabel: 'Gross Revenue',
     tickFormat: formatDollars,
     framing: `The ${displayLabel('Walmart')} accounts for ${walmartRevenuePct} of Cinderhaven's gross revenue. By this measure, the board's conclusion is obvious: the ${displayLabel('Walmart')} is the business. Keep feeding it.`,
-    footnote: 'Source: Cinderhaven FY2024–2026 channel P&L. Revenue shown as gross before trade deductions.',
+    footnote: 'Source: Cinderhaven FY2024-2026 channel P&L. Revenue shown as gross before trade deductions.',
   },
   contribution_dollars: {
     label: 'Contribution $',
@@ -71,7 +71,7 @@ const VIEW_CONFIG: Record<
     xLabel: 'Contribution Margin %',
     tickFormat: (d: number) => formatPercent(d),
     framing:
-      'Retail channels earn roughly 51 cents per revenue dollar. Distributors earn 46 cents. The 5-point gap is structural — distributors buy at lower wholesale prices, so manufacturing cost consumes a larger share of every dollar.',
+      'Retail channels earn roughly 51 cents per revenue dollar. Distributors earn 46 cents. The 5-point gap is structural: distributors buy at lower wholesale prices, so manufacturing cost consumes a larger share of every dollar.',
     footnote:
       'Contribution margin % = contribution dollars divided by gross revenue, after the assumed dispute labour. Figures exclude fixed overhead and tax.',
   },
@@ -231,7 +231,7 @@ export function Chapter1({ selection }: Chapter1Props) {
 
       {/* Screen-reader data table */}
       <DataTable
-        caption="Channel revenue and profitability — all metrics"
+        caption="Channel revenue and profitability: all metrics"
         columns={[
           { key: 'channel', label: 'Channel', format: (v) => displayName(v as string) },
           { key: 'revenue', label: 'Gross Revenue', format: (v) => formatDollars(v as number) },

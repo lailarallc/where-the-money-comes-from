@@ -149,7 +149,7 @@ export function Chapter3({ selection }: Chapter3Props) {
         Every retail channel carries a hidden layer of deductions between the invoice price and
         what actually reaches your bank account: slotting fees, chargebacks, OTIF penalties, label
         fines. Distributor channels have far less of this overhead. Click any channel to see where
-        its revenue actually goes — and how it compares to its structural opposite.
+        its revenue actually goes, and how it compares to its structural opposite.
       </p>
 
       <div
@@ -159,14 +159,14 @@ export function Chapter3({ selection }: Chapter3Props) {
       >
         <PlotChart
           render={renderSummaryChart}
-          ariaLabel="Contribution dollars by channel — horizontal bar chart, click to expand waterfall"
+          ariaLabel="Contribution dollars by channel: horizontal bar chart, click to expand waterfall"
         />
       </div>
 
       <p className="ch3-footnote prose">
         Contribution dollars = gross revenue minus all deductions (before dispute recoveries), COGS, promo
         costs, DTC shipping, fees, refunds and chargebacks, and dispute labour. Dispute labour is an
-        assumption: 1.5 hours at $35 for every chargeback, disputed or not. Source: Cinderhaven FY2024–2026
+        assumption: 1.5 hours at $35 for every chargeback, disputed or not. Source: Cinderhaven FY2024-2026
         channel P&amp;L.
       </p>
 

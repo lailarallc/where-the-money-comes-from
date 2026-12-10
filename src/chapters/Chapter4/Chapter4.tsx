@@ -81,7 +81,7 @@ export function Chapter4() {
         <span className="ch4-annotation__line" /> Scale trap threshold: ~{formatUnits(walmart_inflection_volume)} units
       </div>
       <p className="ch4-footnote prose">
-        Anchored to Cinderhaven's observed FY2024–2026 economics with the {displayLabel('Walmart')}: 2.8M units at a $3.85 realized wholesale price and $1.86 contribution per unit. Volumes above current are modeled — trade-deduction rates escalate with volume at an assumed 1.8× promotional elasticity, while COGS and fixed costs are held constant per unit. Marginal contribution includes trade spend, chargebacks, slotting amortization, and swell at the applicable volume tier.
+        Anchored to Cinderhaven's observed FY2024-2026 economics with the {displayLabel('Walmart')}: 2.8M units at a $3.85 realized wholesale price and $1.86 contribution per unit. Volumes above current are modeled: trade-deduction rates escalate with volume at an assumed 1.8× promotional elasticity, while COGS and fixed costs are held constant per unit. Marginal contribution includes trade spend, chargebacks, slotting amortization, and swell at the applicable volume tier.
       </p>
 
       {/* Screen-reader data table */}

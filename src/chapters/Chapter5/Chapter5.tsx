@@ -73,14 +73,14 @@ export function Chapter5() {
     capital_allocation.retailer.incremental_contribution
 
   const deltaLabel = distributorWins
-    ? `Distribution growth generates ${formatDollars(capital_allocation.delta)} more contribution per $1M of incremental revenue — ${(capital_allocation.delta_pct * 100).toFixed(1)}% more per revenue dollar`
+    ? `Distribution growth generates ${formatDollars(capital_allocation.delta)} more contribution per $1M of incremental revenue, ${(capital_allocation.delta_pct * 100).toFixed(1)}% more per revenue dollar`
     : `Retail expansion generates ${formatDollars(Math.abs(capital_allocation.delta))} more contribution per $1M of incremental revenue than distribution`
 
   return (
     <div className="ch5">
       <p className="ch5-framing prose">
         The question is not whether to be in distribution. It is which channel turns a dollar of
-        revenue into more contribution. At Cinderhaven's current margin structure, retail wins — it
+        revenue into more contribution. At Cinderhaven's current margin structure, retail wins: it
         keeps roughly five more cents of every revenue dollar than distribution does.
       </p>
 
@@ -103,7 +103,7 @@ export function Chapter5() {
 
       <div className="ch5-closing">
         <p className="ch5-closing-prose prose">
-          Every brand at this stage faces the same decision. Distribution looks low-friction — fewer
+          Every brand at this stage faces the same decision. Distribution looks low-friction: fewer
           deductions, no slotting fees, no compliance fines. But distributors buy at lower wholesale
           prices, and COGS eats a larger share of every dollar. Retail, net of all deductions, returns
           roughly 51 cents of contribution per revenue dollar. Distribution returns 46 cents.
@@ -111,24 +111,24 @@ export function Chapter5() {
         <p className="ch5-closing-prose prose">
           The implication is not to exit distribution. It is to stop treating distribution growth as
           the default answer to every investment decision. The brands that invest deliberately in
-          retail — and manage the compliance cost — capture margin that lower-touch channels cannot match.
+          retail, and manage the compliance cost, capture margin that lower-touch channels cannot match.
         </p>
       </div>
 
       <p className="ch5-footnote prose">
         Scenario projections apply current blended contribution margin rates to $1M of incremental
-        revenue — a per-revenue-dollar comparison, not a return on invested capital. These are
+        revenue: a per-revenue-dollar comparison, not a return on invested capital. These are
         average channel margins; as Chapter 4 shows, the marginal contribution of a single channel
         erodes as its own volume scales, so these rates describe current channel economics, not the
         yield on the next dollar forced through a channel already at scale. Retail scenario blends
         the {['Walmart', 'Kroger', 'Whole Foods', 'Sprouts', 'Costco'].map(displayLabel).join(', ')}, and
-        Regional Group. Distribution scenario blends {['UNFI', 'KeHE'].map(displayLabel).join(', ')}, and {displayLabel('DPI Northwest')}. Figures are based on Cinderhaven's FY2024–2026 channel
+        Regional Group. Distribution scenario blends {['UNFI', 'KeHE'].map(displayLabel).join(', ')}, and {displayLabel('DPI Northwest')}. Figures are based on Cinderhaven's FY2024-2026 channel
         P&amp;L data.
       </p>
 
       {/* Screen-reader data table */}
       <DataTable
-        caption="Capital allocation scenarios — projected incremental contribution from $1M of incremental revenue"
+        caption="Capital allocation scenarios: projected incremental contribution from $1M of incremental revenue"
         columns={[
           { key: 'scenario', label: 'Scenario' },
           { key: 'incremental_contribution', label: 'Projected Incremental Contribution', format: (v) => formatDollars(v as number) },
