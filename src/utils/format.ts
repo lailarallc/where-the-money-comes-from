@@ -32,6 +32,6 @@ export function formatPercent(n: number): string {
  * Input: 1200 → "1,200". Null/undefined → "—".
  */
 export function formatUnits(n: number | null | undefined): string {
-  if (n == null) return '—'
+  if (n == null) return 'n/a'
   return n.toLocaleString('en-US')
 }

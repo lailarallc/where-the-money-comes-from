@@ -215,7 +215,7 @@ export function Chapter3({ selection }: Chapter3Props) {
             caption={`Deduction waterfall: ${displayName(selected)}`}
             columns={[
               { key: 'label', label: 'Line Item' },
-              { key: 'value', label: 'Amount', format: (v) => v === 0 ? '—' : formatDollars(v as number) },
+              { key: 'value', label: 'Amount', format: (v) => v === 0 ? 'n/a' : formatDollars(v as number) },
               { key: 'cumulative', label: 'Running Total', format: (v) => formatDollars(v as number) },
             ]}
             data={getDeductionSteps(selected) as Record<string, unknown>[]}
@@ -226,7 +226,7 @@ export function Chapter3({ selection }: Chapter3Props) {
               caption={`Deduction waterfall: ${displayName(comparisonChannel)}`}
               columns={[
                 { key: 'label', label: 'Line Item' },
-                { key: 'value', label: 'Amount', format: (v) => v === 0 ? '—' : formatDollars(v as number) },
+                { key: 'value', label: 'Amount', format: (v) => v === 0 ? 'n/a' : formatDollars(v as number) },
                 { key: 'cumulative', label: 'Running Total', format: (v) => formatDollars(v as number) },
               ]}
               data={getDeductionSteps(comparisonChannel) as Record<string, unknown>[]}
