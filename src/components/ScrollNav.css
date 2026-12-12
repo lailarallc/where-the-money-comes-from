@@ -96,3 +96,110 @@
     display: none;
   }
 }
+
+/* ─── Compact chapter menu (1300px and below) ───────────────────────── */
+/* The dot rail has no room here, so a "Chapters" button (design system
+   primary button, 44px touch target) sits bottom-right at all scroll
+   positions and opens the chapter list above itself as a dropdown panel. */
+
+.scroll-nav-compact {
+  display: none;
+}
+
+@media (max-width: 1300px) {
+  .scroll-nav-compact {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 20;
+  }
+
+  /* Leave room under the footer text so the button never sits on it. */
+  .app-shell .app-footer {
+    padding-bottom: 100px;
+  }
+}
+
+.scroll-nav-compact__toggle {
+  min-height: 44px;
+  padding: 8px 20px;
+  background: var(--color-navy);
+  color: var(--color-surface);
+  border: none;
+  border-radius: var(--border-radius);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.scroll-nav-compact__toggle:hover {
+  background: var(--color-navy-hover);
+}
+
+.scroll-nav-compact__list {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-gridline);
+  border-radius: var(--border-radius);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  max-width: calc(100vw - 32px);
+}
+
+.scroll-nav-compact__list[hidden] {
+  display: none;
+}
+
+.scroll-nav-compact__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  background: none;
+  border: none;
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.scroll-nav-compact__item:hover {
+  background: var(--color-navy-tint);
+}
+
+.scroll-nav-compact__item--active {
+  color: var(--color-navy);
+  font-weight: 600;
+}
+
+.scroll-nav-compact__number {
+  min-width: 1em;
+  color: var(--color-text-secondary);
+}
+
+.scroll-nav-compact__item--active .scroll-nav-compact__number {
+  color: var(--color-navy);
+}
+
+.scroll-nav-compact__toggle:focus-visible,
+.scroll-nav-compact__item:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+@media print {
+  .scroll-nav-compact {
+    display: none !important;
+  }
+}

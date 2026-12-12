@@ -15,6 +15,10 @@
   --color-navy: #1f2e7a;
   --color-navy-hover: #141e52;
   --color-navy-light: #8e9ad0;
+  --color-navy-tint: #e8eaf4; /* Chicago-95: menu option hover */
+
+  /* Dropdown panel surface (design system: white panel, London-85 border) */
+  --color-surface: #ffffff;
 
   /* Brand red — text and 1px rules only, never background fill */
   --color-red: #cc100a;
