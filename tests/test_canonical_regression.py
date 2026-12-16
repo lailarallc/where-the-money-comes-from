@@ -37,12 +37,6 @@ def deductions():
 
 # data/snapshot.db is gitignored and rebuilt locally, so a fresh clone or CI
 # runner has none. Skip the snapshot checks there instead of failing them.
-needs_snapshot = pytest.mark.skipif(
-    not SNAPSHOT_DB.exists(),
-    reason="data/snapshot.db is gitignored; run python scripts/00_export_snapshot.py --seed",
-)
-
-
 @pytest.fixture(scope="module")
 def snapshot_db():
     if not SNAPSHOT_DB.exists():
@@ -129,10 +123,6 @@ class TestCinderhavenCanonicalRegression:
     # ------------------------------------------------------------------
     # Snapshot DB tables
     # ------------------------------------------------------------------
-
-    @needs_snapshot
-    def test_snapshot_db_exists(self):
-        assert SNAPSHOT_DB.exists(), "snapshot.db missing"
 
     def test_snapshot_db_channel_count(self, snapshot_db):
         (count,) = snapshot_db.execute("SELECT COUNT(*) FROM channels").fetchone()
