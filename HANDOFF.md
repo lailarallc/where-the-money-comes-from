@@ -170,3 +170,22 @@ work.
 **State:** PR #2 open, not merged; vitest 53 pass; CI client-mode, drift x2, golden pass. Two local pytest items need the gitignored `data/snapshot.db`.
 
 **Next:** Owner reviews the stacked waterfalls at 1440 and merges PR #2. Remove worktree `where-the-money-comes-from-pb-375` after merge.
+
+---
+
+## 2026-12-16 — /improve batch pass (branch claude/improve-2026-12-16)
+
+**Started from:** origin/main 357d1e8. Note: the 2026-12-07 entry says PR #2 was open; it merged (6ee495a, 2026-12-07). The shared checkout sits on main at 2095e28, 6 commits behind origin/main; left alone.
+
+**Did:** Worktree `C:/Users/mssha/projects/published/where-the-money-comes-from-improve-2026-12-16`, branch `claude/improve-2026-12-16`, local commits only (not pushed, not merged). Snapshot pytest checks skip without the gitignored db; vitest guard for prose figures; eslint.config.js (lint was broken); CI tests.yml; CLAUDE.md stack facts; DECISIONS 2026-06-29 superseded. ce-code-review: 2 confirmed findings fixed (vacuous test removed; psycopg2-binary in CI).
+
+**State:** vitest 61/61, tsc 0, eslint 0, vite build ok; pytest 40 passed 1 skipped (was 40 passed 1 failed 1 error); drift gate clean; client-mode 7/7; golden 4/4.
+
+**Needs you:**
+1. Chapter 4 labels average contribution per unit at each volume as "marginal", and the prose says "every additional unit earns a little less". True marginal break-even is about 3.0M units/yr, not the 5.3M shown (2026-09-23 audit). Recommend: relabel to "contribution per unit at volume" and keep 5.3M, or switch to true marginal and restate 3.0M. Unchanged until you rule.
+2. deploy.yml deploys without running any tests. Recommend: add the tests.yml steps (or `needs:`) before the build.
+3. CLAUDE.md "Work on main branch by default" conflicts with the global worktree rule (2026-11-11). Recommend: replace it with a pointer to the global rule.
+4. client-mode.yml (engagement-template scaffold): error text says to set a repo-level secret with `--repo MsShawnP/<repo>` (contradicts org-level secrets); comment says v0.2.1, installs v0.2.2. Fix in engagement-template, then re-vendor.
+5. `00_export_snapshot.py --seed` gives NULL units, so 03_extract_scenarios.py stops. Fixing needs unit counts from a credentialed live export.
+
+**Next:** Review and merge `claude/improve-2026-12-16`; watch the first tests.yml run on the PR. Then rule on Needs you 1 and 2.

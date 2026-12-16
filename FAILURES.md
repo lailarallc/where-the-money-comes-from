@@ -162,3 +162,39 @@ quarto" or "scope, scrollytelling, decoration"]
 **Status:** Resolved
 
 **Tags:** observable plot, waterfall, font size, jsdom, matchMedia, resize
+
+### 2026-12-16 — ESLint 9 found no config; npm run lint was broken
+
+**Attempted:** `npm run lint` (`eslint .`) in a fresh worktree.
+
+**Why it didn't work:** ESLint 9 needs a flat `eslint.config.js`; the repo had the dev dependencies but no config file, so lint exited 2. Nothing ran lint, so nobody saw it.
+
+**What we tried instead:** Added the Vite React-TS flat config (f370342) and a CI lint step.
+
+**Status:** Resolved
+
+**Tags:** eslint, flat-config, lint, ci
+
+### 2026-12-16 — Fresh clone failed pytest on the gitignored snapshot.db
+
+**Attempted:** `python -m pytest tests -q` in a fresh worktree.
+
+**Why it didn't work:** test_canonical_regression asserted data/snapshot.db exists; the file is gitignored, so 1 failed and 1 errored.
+
+**What we tried instead:** Fixture skips with the rebuild command (8e1a80f); vacuous existence test removed after code review.
+
+**Status:** Resolved
+
+**Tags:** pytest, snapshot, gitignore, fresh-clone
+
+### 2026-12-16 — Shared checkout had an empty node_modules
+
+**Attempted:** Junction the worktree's node_modules to the shared checkout's to avoid reinstalling.
+
+**Why it didn't work:** The shared checkout's node_modules directory was empty.
+
+**What we tried instead:** `npm ci --ignore-scripts` in the worktree from the existing lockfile (no new dependencies).
+
+**Status:** Resolved
+
+**Tags:** npm, node_modules, worktree
