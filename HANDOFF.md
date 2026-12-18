@@ -189,3 +189,26 @@ work.
 5. `00_export_snapshot.py --seed` gives NULL units, so 03_extract_scenarios.py stops. Fixing needs unit counts from a credentialed live export.
 
 **Next:** Review and merge `claude/improve-2026-12-16`; watch the first tests.yml run on the PR. Then rule on Needs you 1 and 2.
+## 2026-12-17 19:11
+
+**What changed:** `scripts/00_export_snapshot.py` now load secrets from this repo's gitignored `.env` (PR #10).
+
+**Why:** Secrets come from the repo's own `.env`, never from Windows variables (global CLAUDE.md, 2026-12-17). CI and live apps keep their own secrets.
+
+**State:** The cinderhaven-db superuser password was rotated today and this repo's `.env` holds the new one; one script was proven to connect from `.env` alone.
+
+**Next:** Nothing open from this change.
+
+---
+
+## 2026-12-17 23:08
+
+**What changed:** prod_guard re-vendored to the current fleet-ops master (sha256 d0e34af6431a), PR #12.
+
+**Why:** The old copy misread some connection forms, so a target pointing at a production tunnel could pass.
+
+**State:** The copy matches the master byte for byte; CI on main is green. No other file changed.
+
+**Next:** Nothing open from this change.
+
+---
