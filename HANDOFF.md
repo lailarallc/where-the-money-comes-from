@@ -212,3 +212,15 @@ work.
 **Next:** Nothing open from this change.
 
 ---
+
+## 2026-12-18 11:52
+
+**What changed:** Chapter 4 relabelled from marginal to average contribution per unit; 5.3M units kept.
+
+**Why:** The curve plots the average at each volume. Owner approved 2026-12-18 (NEEDS-YOU #129).
+
+**State:** 61 front-end tests pass locally. No figure changed. Merge redeploys capital.lailarallc.com.
+
+**Next:** Decide whether deploy.yml should wait for tests.yml.
+
+---
