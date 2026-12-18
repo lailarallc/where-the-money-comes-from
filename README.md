@@ -13,7 +13,7 @@ Five chapters walk a CFO/CEO from gross revenue through full channel contributio
 1. **The Revenue Illusion** — revenue rankings vs. contribution rankings
 2. **The Per-Unit Showdown** — contribution per unit by channel
 3. **The Hidden Tax of Retail** — deduction waterfalls: retail vs. distributor side-by-side
-4. **The Scale Trap** — Walmart marginal contribution curve as volume grows
+4. **The Scale Trap** — Walmart average contribution per unit as volume grows
 5. **The Capital Allocation Question** — retail vs. distribution: retail returns ~$54,000 more contribution per $1M of incremental revenue (a per-revenue-dollar comparison, not return on capital)
 
 Built on Cinderhaven FY2024–2026 channel P&L data (10 channels: 6 retailers, 3 distributors, DTC).
