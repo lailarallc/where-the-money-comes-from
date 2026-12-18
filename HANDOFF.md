@@ -170,3 +170,15 @@ work.
 **State:** PR #2 open, not merged; vitest 53 pass; CI client-mode, drift x2, golden pass. Two local pytest items need the gitignored `data/snapshot.db`.
 
 **Next:** Owner reviews the stacked waterfalls at 1440 and merges PR #2. Remove worktree `where-the-money-comes-from-pb-375` after merge.
+
+## 2026-12-17 19:11
+
+**What changed:** `scripts/00_export_snapshot.py` now load secrets from this repo's gitignored `.env` (PR #10).
+
+**Why:** Secrets come from the repo's own `.env`, never from Windows variables (global CLAUDE.md, 2026-12-17). CI and live apps keep their own secrets.
+
+**State:** The cinderhaven-db superuser password was rotated today and this repo's `.env` holds the new one; one script was proven to connect from `.env` alone.
+
+**Next:** Nothing open from this change.
+
+---
