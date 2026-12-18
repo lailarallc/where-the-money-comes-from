@@ -118,7 +118,7 @@ export function Chapter5() {
       <p className="ch5-footnote prose">
         Scenario projections apply current blended contribution margin rates to $1M of incremental
         revenue: a per-revenue-dollar comparison, not a return on invested capital. These are
-        average channel margins; as Chapter 4 shows, the marginal contribution of a single channel
+        average channel margins; as Chapter 4 shows, the average contribution per unit of a single channel
         erodes as its own volume scales, so these rates describe current channel economics, not the
         yield on the next dollar forced through a channel already at scale. Retail scenario blends
         the {['Walmart', 'Kroger', 'Whole Foods', 'Sprouts', 'Costco'].map(displayLabel).join(', ')}, and

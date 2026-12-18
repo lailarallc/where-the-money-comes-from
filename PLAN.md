@@ -63,6 +63,32 @@ All 10 implementation units completed. See git log for details.
 - [x] Loads and works on desktop without errors
 - [x] A real CFO/CEO could receive this link and take it seriously
 
+## Improvement arc: 2026-12-16 pass
+
+**Goal:** Improvement pass: make the test, lint and CI setup run from a fresh clone, and guard the figures typed into chapter prose.
+
+**Why this arc, why now:** Scheduled /improve batch on 2026-12-16 (next review was 2026-12-22). Owner concerns, read from HANDOFF and the 2026-09-23 audit: Chapter 4 "marginal" label, stale workflow docs, the --seed path giving null units. Audit found: fresh clone fails 2 pytest items (gitignored snapshot.db); `npm run lint` exits 2 (no eslint.config.js); CI runs no vitest, tsc or data pytest, and deploy.yml builds with no tests; chapter prose types figures (51/46 cents, 934,000 units, $1.86, $3.85, 5.3M, 1.5 h at $35) that nothing checks against the JSON; CLAUDE.md says Netlify and React 18.
+
+**Tasks:**
+- [x] Snapshot-DB pytest checks skip when data/snapshot.db is absent (8e1a80f)
+- [x] Vitest guard: chapter prose figures match channels/scenarios/method JSON (eb7c2d5)
+- [x] Add eslint.config.js so `npm run lint` runs clean (f370342)
+- [x] CI tests.yml: tsc, eslint, vitest, non-DB pytest (26d282f, 9f00da6)
+- [x] CLAUDE.md hosting, React version, test commands (2e3f7d0)
+- [x] Code review (ce-code-review) and its confirmed fixes (removed vacuous test; psycopg2-binary in CI)
+
+**Out of scope:**
+- Chapter 4 "marginal" label and the 5.3M threshold: owner ruling (moves a first-order figure). See HANDOFF Needs you.
+- Gating deploy.yml on tests: production deploy pipeline, owner's call.
+- --seed path null units: needs a credentialed live export.
+- client-mode.yml secret message and pin comment: vendored from engagement-template; fix at source.
+- CLAUDE.md "work on main" rule vs the global worktree rule: doctrine conflict, owner's call.
+
+**Definition of done:**
+- `python -m pytest tests -q` from a fresh worktree: 0 failed, 0 errors (snapshot checks skip).
+- `npm run lint` exits 0; `npx tsc -b` exits 0; `npx vitest run` all pass, including src/chapters/proseFigures.test.ts.
+- Changing any guarded prose figure (e.g. 5.3 to 5.4 million) fails the vitest guard (checked by hand on 2026-12-16).
+
 ---
 
 ## Arc history
@@ -106,3 +132,10 @@ check again.
 - **Top concerns:** Chapter 4 labels average contribution per unit as "marginal" (true marginal break-even is ~3.0M units/yr, not 5.3M), and contribution footnotes disagree across chapters and claim freight is subtracted when the pipeline has no freight. Local checkout sits on the merged client-mode-2026-08 branch, 2 commits behind origin/main, and HANDOFF/CLAUDE/DECISIONS/FAILURES predate the client-mode work and org-level secrets. The --seed refresh path yields null units and breaks 03_extract_scenarios.py. Tests: 49/49 vitest, 34/34 pytest, drift gate clean; security, code, and data reviews done manually.
 - **Action taken:** Audit only — no fixes this session
 - **Next review:** 2026-12-22
+
+### 2026-12-16 — Improvement pass
+- **Trigger:** Scheduled review (/improve batch 2026-12-16; branch claude/improve-2026-12-16, local commits only)
+- **What was reviewed:** Workflow files, code, tests, CI workflows, dependencies (npm audit --omit=dev: 0), docs, git hygiene, secrets (gitleaks history + tree), data/prose consistency; ce-code-review (7 reviewers)
+- **What was fixed:** snapshot.db checks skip in a fresh clone; prose-figure vitest guard (5 tests); eslint.config.js; CI tests.yml (tsc, eslint, vitest, data pytest with psycopg2-binary); CLAUDE.md stack facts; vacuous test_snapshot_db_exists removed; DECISIONS 2026-06-29 local-deploy rule superseded
+- **Deferred:** Ch4 "marginal" label / 5.3M threshold (owner ruling); deploy gating on tests (owner); --seed null units (needs credentialed export); client-mode.yml text (fix in engagement-template); CLAUDE.md branching rule vs global rule (owner)
+- **Next review:** 2027-01-13

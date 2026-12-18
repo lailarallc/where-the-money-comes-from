@@ -1,0 +1,43 @@
+name: tests
+
+# Runs the data and front-end suites that no other workflow ran: vitest
+# (chapter rendering, prose-figure guard), tsc, eslint, and the pytest files
+# that need neither lailara_engagement (client-mode.yml) nor the gitignored
+# data/snapshot.db (those checks skip). No secrets, no database.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+      - run: npm ci
+      - name: Type check
+        run: npx tsc -b
+      - name: Lint
+        run: npx eslint .
+      - name: Vitest
+        run: npx vitest run
+
+  data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # psycopg2-binary: test_prod_guard_wiring.py importorskips it at module
+      # level (it fakes the listener and connect; no database is opened).
+      - run: pip install pytest psycopg2-binary
+      - name: Data and prose tests
+        run: python -m pytest tests/test_prose_data.py tests/test_definition_r.py tests/test_prod_guard_wiring.py tests/test_canonical_regression.py -q -rs

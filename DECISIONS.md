@@ -85,7 +85,7 @@ Each entry:
 
 ## Deployment
 
-### 2026-06-29 — Deploy locally via `npx wrangler pages deploy`; do not rely on GitHub Actions
+### ~~2026-06-29 — Deploy locally via `npx wrangler pages deploy`; do not rely on GitHub Actions~~ (superseded 2026-12-16, see below)
 - **Why:** GitHub Actions deploy has been broken since June 21 (expired `CLOUDFLARE_API_TOKEN` secret). Local wrangler uses browser OAuth which is always current. The deploy command is `npx vite build && npx wrangler pages deploy dist --project-name capital-lailarallc`. Site is on Cloudflare Pages, not Netlify.
 - **Scope:** All deploys of this project until the GitHub secret is rotated.
 - **Do not:** Do not attempt `netlify deploy` — the project moved to Cloudflare Pages. Do not assume pushing to main triggers a working deploy.
@@ -97,6 +97,20 @@ Each entry:
 - **Why:** The two tools subtracted different costs and gave different margins for the same channel. Recorded hours (12,095 h all channels, earlier pull; ~1.8 h per dispute, synthetic) were not adopted: they are on the data model 2.0 list and switching would move every figure a second time. The note says labour is likely understated.
 - **Calls made by Claude, for review:** the all-channel recorded-hours figure comes from the earlier pull because the 2026-06-30 copy holds retailer hours only; fixed the Chapter 3 waterfall's alphabetical step order and the sr-only table that pushed the page to 1,870px (both on main before this work). The 2026-06-29 "do not rely on GitHub Actions" entry may be stale now that secrets are org-level; the 2026-12-05 deploy ran through Actions.
 - **Do not:** Do not type a margin figure into page copy; read it from the generated JSON. Do not subtract net-of-recovery deductions without the owner's ruling.
+
+
+### 2026-12-16 — Deploys run through GitHub Actions (supersedes 2026-06-29)
+- **Decision (Claude, for review):** `.github/workflows/deploy.yml` on push to main is the deploy path. Local `wrangler pages deploy` stays a fallback only.
+- **Why:** The 2026-06-29 rule existed because the repo-level CLOUDFLARE_API_TOKEN expired. Secrets are now org-level; the Actions deploy of ab08049 succeeded on 2026-12-06 (FAILURES 2026-06-29 marked resolved).
+- **Scope:** Deploys of this repo.
+- **Do not:** Do not create a repo-level Cloudflare secret to fix a failing deploy; the secret lives at the org.
+
+### 2026-12-16 — Calls made in the /improve pass (Claude, for review)
+- **Snapshot checks skip, not fail, without data/snapshot.db.** The file is gitignored, so a fresh clone or CI failed 2 items. The fixture now skips with the rebuild command; the vacuous `test_snapshot_db_exists` was removed (its skip made it unable to fail).
+- **Prose figures are guarded by a source-text test.** `src/chapters/proseFigures.test.ts` imports each chapter with `?raw` and checks the typed figures against the JSON. Chosen over rewriting the copy to render from JSON (alternative), which would change visitor-facing text and needs the owner's eye. Cost: a copy edit that rewords a guarded phrase fails the test; update the test phrase with the copy.
+- **ESLint flat config follows the Vite React-TS template**, with `argsIgnorePattern: '^_'` to match tsc's noUnusedParameters (the five PlotChart render callbacks take `_container`).
+- **New tests.yml does not gate the deploy.** deploy.yml still builds without tests; gating it touches the production deploy path and is the owner's call (HANDOFF Needs you). tests.yml installs psycopg2-binary so test_prod_guard_wiring.py runs instead of import-skipping; it opens no database.
+- **Safe defaults taken for owner items:** Chapter 4 "marginal" label and 5.3M threshold unchanged; CLAUDE.md "work on main" rule unchanged; client-mode.yml (vendored scaffold) unchanged.
 
 ---
 
