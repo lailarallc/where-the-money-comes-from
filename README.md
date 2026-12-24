@@ -57,7 +57,7 @@ Data flows: Cinderhaven Postgres → SQLite snapshot → JSON → Vite build
 # 1. Seed snapshot from hardcoded constants (no network needed)
 python scripts/00_export_snapshot.py --seed
 
-# 2. OR export live from Fly.io (requires flyctl authenticated)
+# 2. OR export from Postgres (see below)
 python scripts/00_export_snapshot.py
 
 # 3. Regenerate JSON files from the snapshot
@@ -69,6 +69,14 @@ python scripts/03_extract_scenarios.py      # -> src/data/scenarios.json
 npm run build
 npx wrangler pages deploy dist
 ```
+
+The live export signs in with this project's own read-only login, `DATABASE_URL` in `.env`. To read production, open the connection in one terminal:
+
+```bash
+flyctl proxy 5432:5432 -a cinderhaven-db
+```
+
+and run the export in another with `ALLOW_PROD_DB=1` set for that run. Without it, the script refuses to read production.
 
 > **Note:** `units_sold` is null in the seed baseline — `contribution_per_unit` will be null
 > until a live export populates it (Chapter 2 gracefully falls back to margin %).

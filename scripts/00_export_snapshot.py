@@ -6,9 +6,8 @@ This is the ONLY script in this project that touches an external database.
 All other scripts (01, 02, 03) read from the local snapshot only.
 
 Usage:
-  python scripts/00_export_snapshot.py                # export from Fly.io via flyctl
-  python scripts/00_export_snapshot.py --local        # export from local/proxied Postgres
-  python scripts/00_export_snapshot.py --local --dsn DSN  # custom connection string
+  python scripts/00_export_snapshot.py                # export from Postgres (DATABASE_URL)
+  python scripts/00_export_snapshot.py --dsn DSN      # custom connection string
   python scripts/00_export_snapshot.py --seed         # seed from baseline constants (offline)
 
 Run after seeding/exporting:
@@ -17,8 +16,9 @@ Run after seeding/exporting:
   python scripts/03_extract_scenarios.py
 
 Requirements:
-  --local: psycopg2 installed; DATABASE_URL env var or --dsn
-  default: flyctl authenticated and on PATH
+  export: psycopg2 installed; DATABASE_URL (this project's own read-only login, in .env) or --dsn.
+    For production, open `flyctl proxy 5432:5432 -a cinderhaven-db` first and set ALLOW_PROD_DB=1.
+    No other login is tried.
 
 Schema notes:
   The 'units_sold' column is populated by the live export (total_units from marts).
@@ -28,9 +28,7 @@ Schema notes:
 
 import argparse
 import os
-import re
 import sqlite3
-import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -50,7 +48,6 @@ def _load_dotenv(path=ROOT / ".env"):
 _load_dotenv()
 
 DB_PATH = ROOT / "data" / "snapshot.db"
-FLY_APP = "cinderhaven-db"
 
 # ── Schema ───────────────────────────────────────────────────────────────────
 
@@ -362,72 +359,25 @@ def seed_snapshot(db: sqlite3.Connection) -> None:
     db.commit()
 
 
-# ── Live export (flyctl) ───────────────────────────────────────────────────────
+# ── Live export ────────────────────────────────────────────────────────────────
 
-def _run_sql(sql: str) -> str:
-    """Run SQL against cinderhaven-db via flyctl and return raw output."""
-    cmd = ["flyctl", "postgres", "connect", "-a", FLY_APP]
-    full_sql = "\\pset pager off\n\\pset footer off\n\\c cinderhaven\n" + sql
-    result = subprocess.run(
-        cmd, input=full_sql, capture_output=True, text=True, timeout=180
-    )
-    if result.returncode != 0:
-        print(f"ERROR: flyctl failed:\n{result.stderr}", file=sys.stderr)
-        sys.exit(1)
-    return result.stdout
+def _make_query(dsn):
+    """Return a callable: sql → list[dict], values as text, on a read-only connection."""
+    import prod_guard  # vendored in scripts/; refuses a fly tunnel to production
+    prod_guard.check(dsn)
+    import psycopg2
+    conn = psycopg2.connect(dsn)
+    conn.set_session(readonly=True)
 
-
-def _parse_table(output: str) -> list[dict]:
-    """Parse psql tabular output into a list of dicts."""
-    lines = output.strip().split("\n")
-    headers = None
-    rows = []
-    for line in lines:
-        stripped = line.strip()
-        if not stripped:
-            continue
-        # Strip ANSI escape sequences
-        stripped = re.sub(r"\x1b\[[^a-zA-Z]*[a-zA-Z]|\[\?[0-9]+[hl]", "", stripped).strip()
-        if not stripped or set(stripped) <= {"-", "+", " "}:
-            continue
-        if stripped.startswith("(") and stripped.endswith("rows)"):
-            continue
-        if "|" not in stripped:
-            continue
-        parts = [p.strip() for p in stripped.split("|")]
-        if headers is None:
-            headers = parts
-        elif len(parts) == len(headers):
-            rows.append(dict(zip(headers, parts)))
-    return rows
-
-
-def _make_query(local_dsn=None):
-    """Return a callable: sql → list[dict].
-
-    With local_dsn: connects via psycopg2 (values stringified to match
-    the flyctl text-parsing path).
-    Without: shells out to flyctl + parses psql tabular output.
-    """
-    if local_dsn:
-        import prod_guard  # vendored in scripts/; refuses a fly tunnel to production
-        prod_guard.check(local_dsn)
-        import psycopg2
-        conn = psycopg2.connect(local_dsn)
-        def query(sql):
-            with conn.cursor() as cur:
-                cur.execute(sql)
-                cols = [d[0] for d in cur.description]
-                return [{c: str(v) if v is not None else None
-                         for c, v in zip(cols, row)}
-                        for row in cur.fetchall()]
-        query.close = conn.close
-        return query
-    else:
-        def query(sql):
-            return _parse_table(_run_sql(sql))
-        query.close = lambda: None
-        return query
+    def query(sql):
+        with conn.cursor() as cur:
+            cur.execute(sql)
+            cols = [d[0] for d in cur.description]
+            return [{c: str(v) if v is not None else None
+                     for c, v in zip(cols, row)}
+                    for row in cur.fetchall()]
+    query.close = conn.close
+    return query
 
 
 def live_export(db: sqlite3.Connection, query, source: str) -> None:
@@ -678,13 +628,14 @@ def main() -> None:
     parser.add_argument("--seed", action="store_true",
                         help="Seed from baseline constants (no network)")
     parser.add_argument("--local", action="store_true",
-                        help="Connect directly to local/proxied Postgres via DATABASE_URL or --dsn")
+                        help="Accepted for older commands; the export always reads DATABASE_URL or --dsn")
     parser.add_argument("--dsn", default=None,
-                        help="PostgreSQL DSN for --local (default: DATABASE_URL env var)")
+                        help="PostgreSQL DSN (default: DATABASE_URL env var)")
     args = parser.parse_args()
     dsn = args.dsn or os.environ.get("DATABASE_URL")
-    if args.local and not args.seed and not dsn:
-        parser.error("--local needs DATABASE_URL (this repo's .env) or --dsn; no login is guessed")
+    if not args.seed and not dsn:
+        parser.error("the export needs DATABASE_URL (this repo's .env) or --dsn; no login is guessed. "
+                     "For the offline baseline, use --seed")
 
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
@@ -694,16 +645,11 @@ def main() -> None:
         if args.seed:
             seed_snapshot(db)
             print(f"Seeded: {DB_PATH}")
-            print("NOTE: units_sold is NULL — run --local or default flyctl to populate from live DB.")
+            print("NOTE: units_sold is NULL — run the export without --seed to populate it from the live DB.")
         else:
-            if args.local:
-                query_fn = _make_query(local_dsn=dsn)
-                source = "local — direct Postgres export"
-            else:
-                query_fn = _make_query()
-                source = f"live — flyctl export from {FLY_APP}"
+            query_fn = _make_query(dsn)
             try:
-                live_export(db, query_fn, source)
+                live_export(db, query_fn, "live — Postgres export")
             finally:
                 query_fn.close()
             print(f"Exported: {DB_PATH}")

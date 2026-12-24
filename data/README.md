@@ -21,7 +21,7 @@ python scripts/02_extract_deductions.py
 python scripts/03_extract_scenarios.py
 ```
 
-**Refresh the snapshot from live Cinderhaven Postgres (requires flyctl):**
+**Refresh the snapshot from live Cinderhaven Postgres (needs `DATABASE_URL` in `.env`; see the main README):**
 ```
 python scripts/00_export_snapshot.py
 python scripts/01_extract_channel_data.py
@@ -29,7 +29,7 @@ python scripts/02_extract_deductions.py
 python scripts/03_extract_scenarios.py
 ```
 
-**Reset to the 2026-05-22 baseline (no flyctl needed):**
+**Reset to the 2026-05-22 baseline (no network needed):**
 ```
 python scripts/00_export_snapshot.py --seed
 ```
