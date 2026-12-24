@@ -198,3 +198,21 @@ quarto" or "scope, scrollytelling, decoration"]
 **Status:** Resolved
 
 **Tags:** npm, node_modules, worktree
+
+### 2026-12-24 — A test run opened an administrator connection to production
+
+**Attempted:** Claude proved PR 21's new tests by running them against the old `scripts/00_export_snapshot.py`, to show they fail there.
+
+**What ran:** `flyctl postgres connect -a cinderhaven-db`, a real one, started at 18:32:40 from `test_without_a_url_it_stops_before_touching_the_snapshot`. With no user named, it signs in as `postgres`. It got the script's first query on its input, the revenue-by-channel SELECT. It hung and was stopped by hand within the script's 180-second limit. Whether the SELECT ran is not known. The script holds 8 queries, all SELECT; only the first could have been sent. Its output file was a temporary one.
+
+**Why it didn't work:** The test faked `psycopg2.connect` and the prod guard's port lookup. The old script used neither: it started `flyctl` through `subprocess.run`, which the test left real. The prod guard was never in that path. The new script stops before that point, so the same test was safe on the new code and unsafe on the old.
+
+**What we tried instead:** An automatic fixture in `tests/test_prod_guard_wiring.py` makes `subprocess.run` and `subprocess.Popen` fail the test. channel-profitability-analysis `tests/test_refresh_login.py` has the same block in the fixture all its tests use. The old-code run was repeated with that block and with `flyctl` off PATH: 2 tests failed as they should, and nothing was started.
+
+**What the guard does not cover:** only those two files have it. Of the other tests here, `test_canonical_regression.py` and `test_promo_inside_trade.py` mention the export script and neither runs it. In channel-profitability-analysis, `test_refresh_writes_r.py` and `test_promo_inside_trade.py` load `refresh_data.py` with no block; that script now starts only Python, never `flyctl`.
+
+**Next time:** before running a test against older code, take `flyctl` off PATH for that run. The test's fakes are written for the new code, so they cannot be trusted to hold the old one.
+
+**Status:** Resolved
+
+**Tags:** pytest, flyctl, production, administrator, subprocess, prod-guard, old-code
