@@ -10,7 +10,7 @@ An interactive web experience for a CFO/CEO of a $25M specialty food brand showi
 
 - Primary language: TypeScript (frontend), Python 3 (data pipeline)
 - Key packages/libraries: React 19, Vite 6, Observable Plot, Vitest, @testing-library/react, ESLint 9
-- Database: SQLite snapshot (`data/snapshot.db`, generated — gitignored). Rebuild with `python scripts/00_export_snapshot.py --seed`. Live export via `flyctl` connects to Cinderhaven Postgres on Fly.io (`cinderhaven-db`).
+- Database: SQLite snapshot (`data/snapshot.db`, generated — gitignored). Rebuild with `python scripts/00_export_snapshot.py --seed`. Live export reads Cinderhaven Postgres on Fly.io (`cinderhaven-db`) with this project's own read-only login, `DATABASE_URL` in `.env`.
 - Entry point: `src/main.tsx` (web app), `scripts/00_export_snapshot.py` (data pipeline)
 - Other tools: Cloudflare Pages (hosting, project `capital-lailarallc`; `.github/workflows/deploy.yml` deploys on push to main), Lailara Design System v2 (`src/tokens.css`)
 - Tests: `npx vitest run`, `npx tsc -b`, `npm run lint`, `python -m pytest tests -q` (snapshot.db checks skip when the file is absent; `tests/test_client_mode.py` needs `lailara_engagement`)
