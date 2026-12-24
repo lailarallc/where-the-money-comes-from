@@ -680,9 +680,11 @@ def main() -> None:
     parser.add_argument("--local", action="store_true",
                         help="Connect directly to local/proxied Postgres via DATABASE_URL or --dsn")
     parser.add_argument("--dsn", default=None,
-                        help="PostgreSQL DSN (default: DATABASE_URL env var, "
-                             "then postgresql://postgres:postgres@localhost:5432/cinderhaven)")
+                        help="PostgreSQL DSN for --local (default: DATABASE_URL env var)")
     args = parser.parse_args()
+    dsn = args.dsn or os.environ.get("DATABASE_URL")
+    if args.local and not args.seed and not dsn:
+        parser.error("--local needs DATABASE_URL (this repo's .env) or --dsn; no login is guessed")
 
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
@@ -695,10 +697,6 @@ def main() -> None:
             print("NOTE: units_sold is NULL — run --local or default flyctl to populate from live DB.")
         else:
             if args.local:
-                dsn = args.dsn or os.environ.get(
-                    "DATABASE_URL",
-                    "postgresql://postgres:postgres@localhost:5432/cinderhaven",
-                )
                 query_fn = _make_query(local_dsn=dsn)
                 source = "local — direct Postgres export"
             else:
