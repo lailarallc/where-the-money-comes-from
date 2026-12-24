@@ -112,6 +112,14 @@ Each entry:
 - **New tests.yml does not gate the deploy.** deploy.yml still builds without tests; gating it touches the production deploy path and is the owner's call (HANDOFF Needs you). tests.yml installs psycopg2-binary so test_prod_guard_wiring.py runs instead of import-skipping; it opens no database.
 - **Safe defaults taken for owner items:** Chapter 4 "marginal" label and 5.3M threshold unchanged; CLAUDE.md "work on main" rule unchanged; client-mode.yml (vendored scaffold) unchanged.
 
+### 2026-12-24 — Trade is never counted twice (Claude, for owner review)
+
+**Decision:** The live export leaves out billbacks the platform marks as inside the trade allowance.
+
+**Why:** In the rebuilt world a promo billback is one part of its payment's trade allowance (platform U11, ruling 20261223-2316), so adding the two counts trade twice. Today's production still has billbacks on top of the allowance, so today's figures must not move. The code reads the platform's own flag, `int_all_deductions.inside_trade_allowance`, through `to_jsonb`: missing or false, every row counts as before; true, the row is left out. No switch to remember on go-live day.
+
+**Scope:** Deductions by type and by quarter in `scripts/00_export_snapshot.py`. The seeded constants are today's data and do not change.
+
 ---
 
 ## Reversed / Superseded

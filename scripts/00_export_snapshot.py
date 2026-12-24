@@ -256,6 +256,15 @@ QUARTERLY_DEDUCTIONS = {
     "2025-10-01": {"UNFI": 13410.14, "KeHE": 11748.08, "DPI Northwest": 6958.50, "Sprouts": 21790.33, "Whole Foods": 23074.70, "Regional Group": 12802.80, "Kroger": 23838.43, "Walmart": 25783.86, "Costco": 17605.83},
 }
 
+# A promo billback the platform marks inside_trade_allowance is a part of its
+# payment's trade allowance, so it is never added to trade (platform U11, ruling
+# 20261223-2316). to_jsonb reads the flag as NULL on a database built before the
+# column, where every row counts as it did.
+NOT_INSIDE_TRADE = """fd.deduction_id NOT IN (
+    SELECT a.deduction_id FROM public_intermediate.int_all_deductions a
+    WHERE (to_jsonb(a) ->> 'inside_trade_allowance') = 'true'
+)"""
+
 TRADE_TYPES = {"promo_billback", "pricing_error", "short_ship", "slotting"}
 COMPLIANCE_TYPES = {"label_fine", "spoilage", "damaged", "pallet_fine", "late_delivery"}
 # Contribution definition R (owner ruling 2026-12-05): DTC subtracts shipping
@@ -473,13 +482,14 @@ def live_export(db: sqlite3.Connection, query, source: str) -> None:
 
     # Deductions by channel × type
     print("Fetching deductions…")
-    ded_rows = query("""
+    ded_rows = query(f"""
         SELECT channel, deduction_type, event_count, total_amount FROM (
             SELECT dr.retailer_name AS channel, fd.deduction_type,
                    COUNT(*)::int AS event_count,
                    ROUND(SUM(fd.deduction_amount)::numeric, 2) AS total_amount
             FROM public_marts.fct_retailer_deductions fd
             JOIN public_marts.dim_retailers dr ON dr.retailer_id = fd.retailer_id
+            WHERE {NOT_INSIDE_TRADE}
             GROUP BY dr.retailer_name, fd.deduction_type
             UNION ALL
             SELECT dd.distributor_name AS channel, fd.deduction_type,
@@ -487,6 +497,7 @@ def live_export(db: sqlite3.Connection, query, source: str) -> None:
                    ROUND(SUM(fd.deduction_amount)::numeric, 2) AS total_amount
             FROM public_marts.fct_distributor_deductions fd
             JOIN public_marts.dim_distributors dd ON dd.distributor_id = fd.distributor_id
+            WHERE {NOT_INSIDE_TRADE}
             GROUP BY dd.distributor_name, fd.deduction_type
         ) combined ORDER BY channel, total_amount DESC;
     """)
@@ -543,13 +554,14 @@ def live_export(db: sqlite3.Connection, query, source: str) -> None:
 
     # Quarterly deductions
     print("Fetching quarterly deductions…")
-    qded_rows = query("""
+    qded_rows = query(f"""
         SELECT quarter_start, channel, total_deductions FROM (
             SELECT DATE_TRUNC('quarter', fd.deduction_date)::date AS quarter_start,
                    dr.retailer_name AS channel,
                    ROUND(SUM(fd.deduction_amount)::numeric, 2) AS total_deductions
             FROM public_marts.fct_retailer_deductions fd
             JOIN public_marts.dim_retailers dr ON dr.retailer_id = fd.retailer_id
+            WHERE {NOT_INSIDE_TRADE}
             GROUP BY DATE_TRUNC('quarter', fd.deduction_date), dr.retailer_name
             UNION ALL
             SELECT DATE_TRUNC('quarter', fd.deduction_date)::date AS quarter_start,
@@ -557,6 +569,7 @@ def live_export(db: sqlite3.Connection, query, source: str) -> None:
                    ROUND(SUM(fd.deduction_amount)::numeric, 2) AS total_deductions
             FROM public_marts.fct_distributor_deductions fd
             JOIN public_marts.dim_distributors dd ON dd.distributor_id = fd.distributor_id
+            WHERE {NOT_INSIDE_TRADE}
             GROUP BY DATE_TRUNC('quarter', fd.deduction_date), dd.distributor_name
         ) combined ORDER BY quarter_start, channel;
     """)
