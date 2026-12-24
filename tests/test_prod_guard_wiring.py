@@ -1,7 +1,6 @@
 """The prod guard sits in front of the --local Postgres read in scripts/00_export_snapshot.py.
 
-`--local` connects to --dsn, DATABASE_URL or localhost:5432 -- a `fly proxy`
-tunnel to production when one is open. These tests fake a flyctl listener and
+`--local` connects to --dsn or DATABASE_URL -- a `fly proxy` tunnel to production when one is open. These tests fake a flyctl listener and
 assert nothing connects. The default path (`flyctl postgres connect`) is an
 intentional prod read and stays unguarded.
 """
@@ -39,6 +38,16 @@ def test_local_dsn_refuses_fly_tunnel(fly_tunnel):
     with pytest.raises(prod_guard.ProdDatabaseError):
         export_snapshot._make_query(local_dsn="postgresql://localhost:5432/db")
     assert fly_tunnel == [5432]
+
+
+def test_local_without_a_url_stops_before_touching_the_snapshot(fly_tunnel, monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv("DATABASE_URL", "")
+    monkeypatch.setattr(export_snapshot, "DB_PATH", tmp_path / "data" / "snapshot.db")
+    monkeypatch.setattr(sys, "argv", ["00_export_snapshot.py", "--local"])
+    with pytest.raises(SystemExit):
+        export_snapshot.main()
+    assert "no login is guessed" in capsys.readouterr().err
+    assert fly_tunnel == [] and not (tmp_path / "data").exists()
 
 
 def test_default_flyctl_path_is_not_guarded(fly_tunnel):
