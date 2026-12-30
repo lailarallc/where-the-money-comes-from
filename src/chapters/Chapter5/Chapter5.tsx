@@ -12,13 +12,13 @@ const scenarioBars = [
   {
     scenario: capital_allocation.retailer.label,
     incremental_contribution: capital_allocation.retailer.incremental_contribution,
-    color: '#b5e4d8',  // HK-85, lightest teal
+    color: '#c1d9cf',  // HK-85, lightest evergreen
     assumption: relabelText(capital_allocation.retailer.assumption),
   },
   {
     scenario: capital_allocation.distributor.label,
     incremental_contribution: capital_allocation.distributor.incremental_contribution,
-    color: '#063d32',  // HK-5, darkest teal
+    color: '#12231d',  // HK-5, darkest evergreen
     assumption: relabelText(capital_allocation.distributor.assumption),
   },
 ]
