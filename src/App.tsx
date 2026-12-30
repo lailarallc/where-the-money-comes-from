@@ -18,6 +18,7 @@ function App() {
         <div className="app-header__inner">
           <h1 className="brand-name">Where the Money Comes From</h1>
           <p className="brand-subtitle">Cinderhaven's biggest channel by revenue is not its most profitable. Retail out-earns distribution on every dollar, roughly $54,000 more contribution per $1M of incremental revenue (FY2024-2026), and pushing more volume through the giant accounts erodes the very margin that makes them worth having.</p>
+          <p className="brand-subtitle" style={{ fontSize: "0.85em" }}>Cinderhaven Provisions is an invented company, and its figures are a synthetic dataset.</p>
         </div>
       </header>
 
@@ -77,7 +78,7 @@ function App() {
 
       <footer className="app-footer">
         <div className="app-footer__inner">
-          <p>Built by <a href="https://lailarallc.com" className="footer-link">Lailara LLC</a>: data hygiene and process hygiene.</p>
+          <p>Built by <a href="https://lailarallc.com" className="footer-link">Lailara LLC</a>: data operations, data and process hygiene, and business intelligence. <a href="https://lailarallc.com/contact" className="footer-link">Write to me</a>. <a href="https://lailarallc.com/work" className="footer-link">See more examples</a>.</p>
         </div>
       </footer>
     </div>
