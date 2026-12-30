@@ -9,14 +9,14 @@ import './Chapter2.css'
 
 // Hong Kong teal palette — 8 usable data stops, lightest (HK-85) to darkest (HK-5).
 const HK_TEAL_8 = [
-  '#b5e4d8', // HK-85
-  '#6dcdb5', // HK-70
-  '#35b595', // HK-55
-  '#1fa282', // HK-45
-  '#158f75', // HK-35
-  '#0e6e5a', // HK-25
-  '#0a5c4b', // HK-15
-  '#063d32', // HK-5
+  '#c1d9cf', // HK-85
+  '#91bbaa', // HK-70
+  '#609d87', // HK-55
+  '#3d8a70', // HK-45
+  '#00775a', // HK-35
+  '#1f6b57', // HK-25
+  '#134838', // HK-15
+  '#12231d', // HK-5
 ]
 
 function getHKTeal(index: number, total: number): string {

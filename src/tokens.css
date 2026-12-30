@@ -24,15 +24,15 @@
   --color-red: #cc100a;
 
   /* Hong Kong sequential teal */
-  --color-hk-5: #063d32;
-  --color-hk-15: #0a5c4b;
-  --color-hk-25: #0e6e5a;
-  --color-hk-35: #158f75;
-  --color-hk-45: #1fa282;
-  --color-hk-55: #35b595;
-  --color-hk-70: #6dcdb5;
-  --color-hk-85: #b5e4d8;
-  --color-hk-95: #e4f5f0;
+  --color-hk-5: #12231d;
+  --color-hk-15: #134838;
+  --color-hk-25: #1f6b57;
+  --color-hk-35: #00775a;
+  --color-hk-45: #3d8a70;
+  --color-hk-55: #609d87;
+  --color-hk-70: #91bbaa;
+  --color-hk-85: #c1d9cf;
+  --color-hk-95: #e1ede8;
 
   /* Dark card */
   --color-card-bg: #1a1a1a;
@@ -43,7 +43,7 @@
   --color-card-item: #ededed;
 
   /* Typography */
-  --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
   --font-sans: 'Source Sans 3', 'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif;
 
   /* Layout */

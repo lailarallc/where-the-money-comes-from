@@ -16,12 +16,12 @@ interface Chapter1Props {
 
 // Hong Kong teal palette -- darkest to lightest, 6 steps for up to 6 channels
 const HK_COLORS = [
-  '#063d32', // HK-5
-  '#0a5c4b', // HK-15
-  '#0e6e5a', // HK-25
-  '#158f75', // HK-35
-  '#1fa282', // HK-45
-  '#35b595', // HK-55
+  '#12231d', // HK-5
+  '#134838', // HK-15
+  '#1f6b57', // HK-25
+  '#00775a', // HK-35
+  '#3d8a70', // HK-45
+  '#609d87', // HK-55
 ]
 
 function getHKColor(index: number, total: number): string {
