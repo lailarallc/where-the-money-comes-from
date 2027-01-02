@@ -52,7 +52,7 @@ def load_channels(db: sqlite3.Connection) -> dict[str, dict]:
     cur = db.cursor()
     cur.execute("""
         SELECT channel, channel_type, gross_revenue, cogs_amount,
-               total_deductions, promo_costs, trade_allowance, overhead_cost, units_sold
+               total_deductions, promo_costs, trade_allowance, chargeback_dollars, overhead_cost, units_sold
         FROM channels
     """)
     rows = cur.fetchall()
@@ -68,6 +68,7 @@ def contribution(row: dict) -> float:
         - row["cogs_amount"]
         - row["trade_allowance"]
         - row["total_deductions"]
+        - row["chargeback_dollars"]
         - row["promo_costs"]
         - row["overhead_cost"]
     )
@@ -153,7 +154,7 @@ def walmart_volume_curve(channels: dict[str, dict]) -> tuple[list[dict], int]:
       snapshot). Base volume = annual units (units_sold ÷ SNAPSHOT_YEARS). At base
       volume the model reproduces the observed contribution per unit from
       channels.json (price × (1 − cogs_ratio − other_rate − base_ded_rate)).
-      Above base volume, only the deduction rate escalates, at PROMO_ELASTICITY —
+      Above base volume, only the deduction rate (chargebacks included) escalates, at PROMO_ELASTICITY —
       capturing real-world Walmart promotional funding escalation. COGS and fixed
       costs (trade allowance, promo + dispute overhead) are held constant per revenue dollar.
     """
@@ -171,7 +172,8 @@ def walmart_volume_curve(channels: dict[str, dict]) -> tuple[list[dict], int]:
 
     annual_rev = walmart["gross_revenue"] / SNAPSHOT_YEARS
     annual_cogs = walmart["cogs_amount"] / SNAPSHOT_YEARS
-    annual_ded = walmart["total_deductions"] / SNAPSHOT_YEARS
+    # Late, short and label fines arrive as chargebacks on newer data and as deductions before it: they rise with volume either way.
+    annual_ded = (walmart["total_deductions"] + walmart["chargeback_dollars"]) / SNAPSHOT_YEARS
     annual_other = (walmart["trade_allowance"] + walmart["promo_costs"] + walmart["overhead_cost"]) / SNAPSHOT_YEARS
 
     # Real realized wholesale price and current annual volume — no assumptions.

@@ -1,5 +1,5 @@
 import method from '../data/method.json'
-import { ALLOWANCE_TERM, COUNTS_ALLOWANCE, PROMO_IN_DATA, type Basis } from '../utils/basis'
+import { ALLOWANCE_TERM, COUNTS_ALLOWANCE, COUNTS_CHARGEBACKS, PROMO_IN_DATA, type Basis } from '../utils/basis'
 import './MethodNote.css'
 
 // Every figure is computed by scripts/01_extract_channel_data.py (build_method);
@@ -17,7 +17,7 @@ export function MethodNote() {
   return (
     <div className="method-note">
       <p className="method-note__prose prose">
-        Contribution is revenue minus cost of goods, {ALLOWANCE_TERM}every retailer and distributor deduction,
+        Contribution is revenue minus cost of goods, {ALLOWANCE_TERM}every retailer and distributor deduction{COUNTS_CHARGEBACKS ? ' and chargeback' : ''},
         {PROMO_IN_DATA ? ' promotional spend,' : ''} and, for direct-to-consumer, shipping and fulfilment, platform and payment fees, refunds and
         chargebacks. It then subtracts dispute labour. Deductions are counted before any money recovered
         through disputes.
@@ -47,9 +47,9 @@ export function MethodNote() {
       {COUNTS_ALLOWANCE ? (
         <p className="method-note__prose prose">
           Cinderhaven's company margin is {method.canon_pct.toFixed(2)}% after the trade allowance and{' '}
-          {companyBefore?.toFixed(2)}% before the retailers' and distributors' share of it. It adds money recovered
-          through disputes, subtracts chargeback dollars, counts no labour, and includes small accounts and
-          Amazon. The bridge below, in three-year totals, goes from this piece to that figure. Points are of the
+          {companyBefore?.toFixed(2)}% before the retailers' and distributors' share of it. Both are worked out
+          from this data set for this page; neither is one of Cinderhaven's published reference figures. The company
+          margin adds money recovered through disputes, counts no labour, and includes small accounts and Amazon. The bridge below, in three-year totals, goes from this piece to that figure. Points are of the
           company's revenue, and anything left over has its own line.
         </p>
       ) : (

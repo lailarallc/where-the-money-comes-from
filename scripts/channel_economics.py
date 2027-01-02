@@ -3,7 +3,8 @@
 The same file sits in channel-profitability-analysis and where-the-money-comes-from, so the two tools cannot drift apart.
 Revenue is what shipped and was invoiced, cost of goods is the standard cost of those same units, and trade is the allowance
 each order accrued: the basis of public_marts.mart_channel_contribution (owner, 2027-01-01: the margin counts the trade
-allowance, and every page shows the figure before it beside it). `query` runs SQL and returns dicts of text, "" for NULL.
+allowance, and every page shows the figure before it beside it). Chargeback dollars come off too, as their own line (owner,
+2027-01-02). `query` runs SQL and returns dicts of text, "" for NULL.
 """
 from __future__ import annotations
 
@@ -42,12 +43,21 @@ SELECT DATE_TRUNC('quarter', created_at)::date AS q, COUNT(*) AS orders, ROUND(S
        COALESCE(SUM(chargeback_count), 0) AS chargebacks, ROUND(COALESCE(SUM(total_chargeback_amount), 0)::numeric, 2) AS charged_back
 FROM public_marts.fct_dtc_orders GROUP BY 1 ORDER BY 1;
 """
+# What retailers and distributors charged back. DTC's are in DTC_COSTS, with its other costs.
+CHARGEBACK_DOLLARS = """
+SELECT DATE_TRUNC('quarter', day)::date AS q, channel, ROUND(SUM(amount)::numeric, 2) AS amount FROM (
+    SELECT retailer AS channel, TO_DATE(month, 'YYYY-MM') AS day, amount FROM public_marts.fct_chargebacks
+    UNION ALL
+    SELECT d.distributor_name, c.chargeback_month, c.chargeback_amount
+    FROM public_staging.stg_distributor_chargebacks c JOIN public_marts.dim_distributors d ON d.distributor_id = c.distributor_id
+) x GROUP BY 1, 2 ORDER BY 1, 2;
+"""
 PROMOTIONS = """
 SELECT DATE_TRUNC('quarter', start_week)::date AS q, retailer AS channel, ROUND(SUM(promo_cost)::numeric, 2) AS cost
 FROM public_marts.fct_promotions GROUP BY 1, 2 ORDER BY 1, 2;
 """
 PLATFORM = """
-SELECT channel, gross_revenue, total_recovered, total_chargebacks, contribution_margin, contribution_before_allowance
+SELECT channel, gross_revenue, total_recovered, contribution_margin, contribution_before_allowance
 FROM public_marts.mart_channel_contribution ORDER BY channel;
 """
 DISPUTE_HOURS = """
@@ -71,6 +81,12 @@ def read(query) -> dict:
     quarters: dict = {}
     for r in query(QUARTERS):
         quarters.setdefault(r["q"], {})[r["channel"]] = {k: float(r[k] or 0) for k in ("revenue", "cogs", "trade")}
+    for c in channels.values():
+        c["charged_back"] = 0.0
+    for r in query(CHARGEBACK_DOLLARS):
+        amount, row = float(r["amount"]), quarters.setdefault(r["q"], {}).setdefault(r["channel"], {"revenue": 0.0, "cogs": 0.0, "trade": 0.0})
+        row["charged_back"] = amount
+        channels[r["channel"]]["charged_back"] = round(channels[r["channel"]]["charged_back"] + amount, 2)
     dtc_rows = query(DTC_COSTS)
     dtc = {kind: (round(sum(float(r[amount]) for r in dtc_rows), 2), sum(int(r[count]) for r in dtc_rows))
            for kind, amount, count in DTC_TYPES}
@@ -88,7 +104,6 @@ def read(query) -> dict:
         "contribution": round(sum(r["contribution_margin"] for r in rows.values()), 2),
         "before_allowance": round(sum(r["contribution_before_allowance"] for r in rows.values()), 2),
         "recoveries": round(sum(r["total_recovered"] for r in wholesale), 2),
-        "chargeback_dollars": round(sum(r["total_chargebacks"] for r in wholesale), 2),
         "other_channels": round(sum(r["contribution_margin"] for c, r in rows.items() if c in ("Small account", "Amazon")), 2),
         "recorded_hours": float(query(DISPUTE_HOURS)[0]["hours"] or 0),
     }
@@ -108,7 +123,6 @@ def bridge(contribution: float, labour: float, platform: dict, years: int = 1) -
         step("This tool: total contribution", contribution),
         step("Add back dispute labour (an assumption here; the company margin counts no labour)", labour),
         step("Add dispute recoveries (the company margin counts them; this tool uses deductions before recoveries)", platform["recoveries"] / years),
-        step("Subtract chargeback dollars (the company margin takes them off; this tool charges only the labour on them)", -platform["chargeback_dollars"] / years),
         step("Add small accounts and Amazon, which this tool leaves out", platform["other_channels"] / years),
     ]
     total = step("Cinderhaven's company contribution margin, after the trade allowance", platform["contribution"] / years)

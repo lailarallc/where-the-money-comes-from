@@ -9,11 +9,12 @@ Output shape per channel:
   channel            str   — display name
   channel_type       str   — 'retailer' | 'distributor' | 'dtc'
   revenue            float — gross revenue
-  contribution_dollars  float — revenue - cogs - trade allowance - deductions - promo - dispute labour
+  contribution_dollars  float — revenue - cogs - trade allowance - deductions - chargebacks - promo - dispute labour
   contribution_margin_pct  float — contribution / revenue
   dispute_labour_dollars  float — assumed dispute labour (1.5 h x $35 per chargeback)
   contribution_margin_before_labour_pct  float — margin before that assumption
   trade_allowance_dollars, contribution_margin_before_allowance_pct — only when the data has an allowance
+  chargeback_dollars — what the partner charged back; only when it did (DTC's are with its deductions)
 
 Contribution definition R (owner ruling 2026-12-05), shared with
 channel-profitability-analysis: deductions are gross, BEFORE dispute
@@ -74,7 +75,7 @@ def load_channels(db: sqlite3.Connection) -> list[dict]:
     cur = db.cursor()
     cur.execute("""
         SELECT channel, channel_type, gross_revenue, cogs_amount,
-               total_deductions, promo_costs, trade_allowance, overhead_cost, units_sold, dispute_events
+               total_deductions, promo_costs, trade_allowance, chargeback_dollars, overhead_cost, units_sold, dispute_events
         FROM channels
         ORDER BY gross_revenue DESC
     """)
@@ -92,6 +93,7 @@ def compute(row: dict) -> dict:
         - row["cogs_amount"]
         - row["trade_allowance"]
         - row["total_deductions"]
+        - row["chargeback_dollars"]
         - row["promo_costs"]
         - row["overhead_cost"],
         2,
@@ -116,6 +118,7 @@ def compute(row: dict) -> dict:
         "contribution_per_unit": per_unit,
         **({"trade_allowance_dollars": allowance,
             "contribution_margin_before_allowance_pct": round((contribution + allowance) / revenue, 4)} if allowance else {}),
+        **({"chargeback_dollars": row["chargeback_dollars"]} if row["chargeback_dollars"] else {}),
     }
 
 
@@ -127,6 +130,7 @@ def company_method(method: dict, data: list[dict], platform: dict, promo_in_data
     return {
         **method,
         "trade_allowance": allowance,
+        "chargeback_dollars": round(sum(c.get("chargeback_dollars", 0) for c in data), 2),
         "margin_before_allowance_pct": round((method["contribution"] + allowance) / method["revenue"] * 100, 2),
         "promo_in_data": promo_in_data,
         "chargebacks_3yr": chargebacks,

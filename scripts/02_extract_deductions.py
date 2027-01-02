@@ -19,7 +19,7 @@ Output shape per channel:
     }
   }
 
-Steps are: Gross Revenue → Trade Allowance (when the data has one) → each deduction type → Net Revenue → COGS → Contribution.
+Steps are: Gross Revenue → Trade Allowance (when the data has one) → each deduction type → Chargebacks (the same) → Net Revenue → COGS → Contribution.
 """
 
 import json
@@ -75,7 +75,7 @@ def load_data(db: sqlite3.Connection) -> tuple[dict, dict]:
     cur = db.cursor()
 
     cur.execute("""
-        SELECT channel, channel_type, gross_revenue, cogs_amount, promo_costs, trade_allowance, overhead_cost
+        SELECT channel, channel_type, gross_revenue, cogs_amount, promo_costs, trade_allowance, chargeback_dollars, overhead_cost
         FROM channels
         ORDER BY gross_revenue DESC
     """)
@@ -136,6 +136,11 @@ def build_waterfall(channel_name: str, channel: dict, ded_map: dict[str, float])
                 "value": round(-amount, 2),
                 "cumulative": round(running, 2),
             })
+
+    charged_back = channel.get("chargeback_dollars") or 0.0
+    if charged_back > 0:
+        running -= charged_back
+        steps.append({"label": "Chargebacks", "value": round(-charged_back, 2), "cumulative": round(running, 2)})
 
     net_revenue = round(running, 2)
     steps.append({"label": "Net Revenue", "value": 0, "cumulative": net_revenue, "is_subtotal": True})

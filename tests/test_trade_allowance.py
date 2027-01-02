@@ -22,16 +22,17 @@ EXPORT, CHANNELS, WATERFALL, SCENARIOS, ECON = (
 
 
 def _query(promo_cost):
-    """Two partners and DTC. Walmart: 1,000 sold, 400 cost, 150 allowance. UNFI: 500, 300, 50."""
-    platform = [("Retailer", 1000, 5, 20, 400, 550), ("Distributor", 500, 0, 0, 140, 190), ("DTC", 100, 0, 1, 50, 50),
-                ("Small account", 40, 0, 0, 10, 10), ("Amazon", 60, 0, 0, 5, 5)]
+    """Two partners and DTC. Walmart: 1,000 sold, 400 cost, 150 allowance, 20 charged back. UNFI: 500, 300, 50."""
+    platform = [("Retailer", 1000, 5, 400, 550), ("Distributor", 500, 0, 140, 190), ("DTC", 100, 0, 50, 50),
+                ("Small account", 40, 0, 10, 10), ("Amazon", 60, 0, 5, 5)]
     answers = {
         ECON.CHANNELS: [dict(channel=c, units=u, revenue=r, cogs=k, trade=t, lines_with_no_cost=0) for c, u, r, k, t in
                         (("Walmart", 300, 1000, 400, 150), ("UNFI", 200, 500, 300, 50), ("DTC", 10, 100, 20, 0))],
         ECON.QUARTERS: [dict(q="2024-01-01", channel="Walmart", revenue=1000, cogs=400, trade=150)],
         ECON.DTC_COSTS: [dict(q="2024-01-01", orders=10, shipping=8, fees=3, refunds=1, refunded=2, chargebacks=1, charged_back=1)],
+        ECON.CHARGEBACK_DOLLARS: [dict(q="2024-01-01", channel="Walmart", amount=12), dict(q="2024-04-01", channel="Walmart", amount=8)],
         ECON.PROMOTIONS: [dict(q="2024-01-01", channel="Walmart", cost=promo_cost)],
-        ECON.PLATFORM: [dict(zip(("channel", "gross_revenue", "total_recovered", "total_chargebacks", "contribution_margin",
+        ECON.PLATFORM: [dict(zip(("channel", "gross_revenue", "total_recovered", "contribution_margin",
                                   "contribution_before_allowance"), row)) for row in platform],
         ECON.DISPUTE_HOURS: [dict(hours=9)],
     }
@@ -62,12 +63,22 @@ def built(request):
 
 def test_the_allowance_comes_off_and_the_figure_before_it_stands_beside_it(built):
     promo, data, method, _ = built
-    # 1000 - 400 cost - 150 allowance - 30 deductions - promo - 1 chargeback x 1.5 h x $35
-    assert data["Walmart"]["contribution_dollars"] == 1000 - 400 - 150 - 30 - promo - 52.5
-    assert data["Walmart"]["contribution_margin_before_allowance_pct"] == round((367.5 - promo + 150) / 1000, 4)
+    # 1000 - 400 cost - 150 allowance - 30 deductions - 20 charged back - promo - 1 chargeback x 1.5 h x $35
+    assert data["Walmart"]["contribution_dollars"] == 1000 - 400 - 150 - 30 - 20 - promo - 52.5
+    assert data["Walmart"]["contribution_margin_before_allowance_pct"] == round((347.5 - promo + 150) / 1000, 4)
     assert "trade_allowance_dollars" not in data["DTC"]
     assert method["trade_allowance"] == 200
     assert round(method["margin_before_allowance_pct"] - method["margin_pct"], 2) == 12.5  # 200 of 1,600
+
+
+def test_chargebacks_come_off_as_their_own_line_and_leave_the_bridge(built):
+    _, data, method, db = built
+    assert data["Walmart"]["chargeback_dollars"] == method["chargeback_dollars"] == 20
+    assert "chargeback_dollars" not in data["UNFI"] and "chargeback_dollars" not in data["DTC"]
+    channels, deductions = WATERFALL.load_data(db)
+    steps = WATERFALL.build_waterfall("Walmart", channels["Walmart"], deductions["Walmart"])
+    assert next(s["value"] for s in steps if s["label"] == "Chargebacks") == -20
+    assert not any("chargeback" in r["label"].lower() for r in method["bridge"])  # both margins take them off, so no step
 
 
 def test_a_promotion_with_no_cost_is_said_to_be_missing(built):
@@ -83,6 +94,7 @@ def test_the_waterfall_has_the_allowance_as_its_own_step_and_still_adds_up(built
         WATERFALL.validate_waterfall(name, steps)
         labels = [s["label"] for s in steps]
         assert ("Trade Allowance" in labels) is (name != "DTC")
+        assert ("Chargebacks" in labels) is (name in ("Walmart", "DTC"))  # DTC's own are one of its costs
         assert ("Promo Costs" in labels) is (name == "Walmart" and promo > 0)
         assert steps[-1]["cumulative"] == data[name]["contribution_dollars"]
 
@@ -134,4 +146,4 @@ def test_the_two_tools_share_one_reading():
     """The same file sits in channel-profitability-analysis; its own test holds the same hash."""
     import hashlib
     text = (SCRIPTS / "channel_economics.py").read_text(encoding="utf-8")
-    assert hashlib.sha256(text.encode()).hexdigest()[:16] == "0d3e628a2ccd7fc9"
+    assert hashlib.sha256(text.encode()).hexdigest()[:16] == "8b7b9832dcda91b8"

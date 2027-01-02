@@ -117,10 +117,11 @@ class TestCinderhavenCanonicalRegression:
         margin = total_contrib / total_rev
         method = json.loads((Path(__file__).resolve().parent.parent / "src" / "data" / "method.json").read_text())
         if "trade_allowance" in method:
-            # The band was set on a margin that left the allowance out, so it holds that figure, which the page still shows.
-            # The margin after it is held to the platform's own by the bridge.
-            margin = (total_contrib + sum(c.get("trade_allowance_dollars", 0) for c in channels)) / total_rev
-            assert round(margin * 100, 2) == method["margin_before_allowance_pct"]
+            # The band was set on a margin that left out the allowance and retailers' and distributors' chargeback dollars, so it
+            # holds that same margin. The one after both is held to the platform's own by the bridge.
+            before = total_contrib + sum(c.get("trade_allowance_dollars", 0) for c in channels)
+            assert round(before / total_rev * 100, 2) == method["margin_before_allowance_pct"]
+            margin = (before + sum(c.get("chargeback_dollars", 0) for c in channels)) / total_rev
             assert bridge_closes(method), method["bridge"]
         assert 0.45 < margin < 0.55, (
             f"Blended contribution margin {margin:.4f} outside 45%-55% range"

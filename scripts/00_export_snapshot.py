@@ -70,6 +70,7 @@ CREATE TABLE IF NOT EXISTS channels (
     total_deductions REAL,    -- sum of all deduction line items
     promo_costs     REAL,
     trade_allowance REAL NOT NULL DEFAULT 0,  -- what the orders accrued; 0 on a baseline that predates it
+    chargeback_dollars REAL NOT NULL DEFAULT 0,  -- what retailers and distributors charged back; DTC's are a deduction row
     overhead_cost   REAL,     -- dispute-labor overhead (hours × $35/hr)
     disputes        INTEGER,
     dispute_events  INTEGER,
@@ -477,12 +478,12 @@ def live_export(db: sqlite3.Connection, query, source: str) -> None:
             """
             INSERT OR REPLACE INTO channels
               (channel, channel_type, gross_revenue, cogs_amount,
-               total_deductions, promo_costs, trade_allowance, overhead_cost,
+               total_deductions, promo_costs, trade_allowance, chargeback_dollars, overhead_cost,
                disputes, dispute_events, units_sold)
-            VALUES (?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?)
             """,
             (channel, CHANNEL_TYPES[channel], figures["revenue"], figures["cogs"],
-             (econ["promo"] or {}).get(channel, 0.0), figures["trade"], overhead, chargebacks, chargebacks,
+             (econ["promo"] or {}).get(channel, 0.0), figures["trade"], figures["charged_back"], overhead, chargebacks, chargebacks,
              int(figures["units"])),
         )
 
@@ -544,8 +545,9 @@ def main() -> None:
 
     with sqlite3.connect(DB_PATH) as db:
         db.executescript(SCHEMA)
-        if "trade_allowance" not in {r[1] for r in db.execute("PRAGMA table_info(channels)")}:  # a snapshot from before it
-            db.execute("ALTER TABLE channels ADD COLUMN trade_allowance REAL NOT NULL DEFAULT 0")
+        for column in ("trade_allowance", "chargeback_dollars"):
+            if column not in {r[1] for r in db.execute("PRAGMA table_info(channels)")}:  # a snapshot from before it
+                db.execute(f"ALTER TABLE channels ADD COLUMN {column} REAL NOT NULL DEFAULT 0")
 
         if args.seed:
             seed_snapshot(db)

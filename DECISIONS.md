@@ -122,6 +122,16 @@ Each entry:
 
 ---
 
+### 2027-01-02 — Chargeback dollars are their own line (owner)
+What retailers and distributors charge back comes off as a line named "Chargebacks", after deductions and fines, so the margin bridge to the platform has no chargeback step. It is there only when the data has it: the published data and its figures do not change. The method note names it, and says that neither company margin is one of Cinderhaven's published reference figures.
+
+**Scope:** `scripts/channel_economics.py` (the same file in both margin tools) and what reads it.
+**Do not:** fold chargebacks into deductions or fines, or show a $0 line when the data has none.
+
+**In the Walmart volume curve** chargebacks rise with volume, as deductions do: the data does not say how they would scale (Claude, for owner review).
+
+---
+
 ## Reversed / Superseded
 
 When a decision is overturned:
