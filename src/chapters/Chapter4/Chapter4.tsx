@@ -4,6 +4,7 @@ import { PlotChart } from '../../components/PlotChart'
 import { DataTable } from '../../components/DataTable'
 import { formatDollars, formatUnits } from '../../utils/format'
 import { displayLabel, displayName } from '../../utils/displayLabel'
+import { COUNTS_CHARGEBACKS } from '../../utils/basis'
 import { FINDINGS } from '../../utils/findings'
 import './Chapter4.css'
 
@@ -82,7 +83,7 @@ export function Chapter4() {
         <span className="ch4-annotation__line" /> Scale trap threshold: ~{formatUnits(walmart_inflection_volume)} units
       </div>
       <p className="ch4-footnote prose">
-        Anchored to Cinderhaven's observed FY2024-2026 economics with the {displayLabel('Walmart')}: {FINDINGS.scaleAnchor}. Volumes above current are modeled: trade-deduction rates escalate with volume at an assumed 1.8× promotional elasticity, while COGS and fixed costs are held constant per unit. Average contribution per unit includes trade spend, chargebacks, slotting amortization, and swell at the applicable volume tier.
+        Anchored to Cinderhaven's observed FY2024-2026 economics with the {displayLabel('Walmart')}: {FINDINGS.scaleAnchor}. Volumes above current are modeled: trade-deduction{COUNTS_CHARGEBACKS ? ' and chargeback' : ''} rates escalate with volume at an assumed 1.8× promotional elasticity, while COGS and fixed costs are held constant per unit. Average contribution per unit includes trade spend, chargebacks, slotting amortization, and swell at the applicable volume tier.
       </p>
 
       {/* Screen-reader data table */}

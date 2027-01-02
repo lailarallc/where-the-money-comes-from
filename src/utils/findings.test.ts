@@ -40,7 +40,7 @@ describe('the sentences follow the data', () => {
 
   it('distribution: close to retail on deductions, or far lighter', () => {
     const close = findings(now)
-    expect(close.hiddenLayer).toBe("Distributor channels carry nearly as much of it: 5.0% of revenue against retail's 5.0%.")
+    expect(close.hiddenLayer).toBe("Distributor channels carry it too: 5.0% of revenue against retail's 5.0%.")
     expect(close.lowFriction).not.toContain('no compliance fines')
     const light = change({ deductions: { Walmart: taken('retail', 5), UNFI: taken('distributor', 0.2) } })
     expect(light.hiddenLayer).toContain('far less')

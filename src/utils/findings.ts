@@ -26,7 +26,7 @@ export interface PageData {
 const SNAPSHOT_YEARS = 3 // FY2024-2026, as in scripts/03_extract_scenarios.py
 const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth']
 const NOT_A_DEDUCTION = ['Gross Revenue', 'Trade Allowance', 'COGS', 'Promo Costs', 'Dispute Labour (assumption)']
-/** Below this share of retail's rate, distribution's deductions are called lighter; above it, close. */
+/** Below this share of retail's rate, distribution's deductions are called lighter; above it the two rates stand with no adjective. */
 const CLEARLY_LIGHTER = 0.6
 
 const ranked = (rows: ChannelRow[], key: (c: ChannelRow) => number) => [...rows].sort((a, b) => key(b) - key(a))
@@ -92,17 +92,17 @@ export function findings(d: PageData) {
       : `${capital(the(perUnit[0]).replace('the DTC', 'DTC'))} sits at the bottom.`,
     whyDistributionLags: lighter
       ? 'Despite fewer deductions, distributors buy at lower wholesale prices, so COGS consumes a larger share of every dollar.'
-      : `Distributors give up nearly as much in deductions and chargebacks (${rates}), and they buy at lower wholesale prices, so COGS consumes a larger share of every dollar.`,
+      : `Distributors give up ${pct(distributionRate)}% of revenue in deductions, fees and chargebacks, against retail's ${pct(retailRate)}%, and they buy at lower wholesale prices, so COGS consumes a larger share of every dollar.`,
     marginGap: `The blended gap is ${gap} margin points: ${retail}% retail versus ${distribution}% distribution.`,
     hiddenLayer: lighter
       ? 'Distributor channels have far less of this overhead.'
-      : `Distributor channels carry nearly as much of it: ${rates}.`,
+      : `Distributor channels carry it too: ${rates}.`,
     scaleTrap: `Cinderhaven ships roughly ${units(annual)} units a year through the ${shop} today (${units(sold)} across the three-year window), and each unit earns about ${each} in contribution. But that average falls as volume grows: hold COGS steady and let promotional funding escalate with volume, and average contribution per unit crosses zero near ${units(d.zeroAtUnits)} units a year, about ${(d.zeroAtUnits / annual).toFixed(1)} times current volume.`,
     scaleAnchor: `${units(sold)} units at a $${(walmart.revenue / sold).toFixed(2)} realized wholesale price and ${each} contribution per unit`,
     retailWins: `it keeps ${gap} more cents of every revenue dollar than distribution does`,
     lowFriction: lighter
       ? 'Distribution looks low-friction: fewer deductions, no slotting fees, no compliance fines. But distributors buy'
-      : `Distribution looks low-friction, and it has no slotting fees. But its deductions and chargebacks take ${rates}, distributors buy`,
+      : `Distribution looks low-friction. But deductions, fees and chargebacks take ${rates}, distributors buy`,
     closing: `Retail, net of all deductions, returns about ${retail} cents of contribution per revenue dollar. Distribution returns ${distribution} cents.`,
   }
 }
