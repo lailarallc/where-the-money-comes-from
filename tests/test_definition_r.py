@@ -45,6 +45,10 @@ def test_promo_sums_to_the_canon_promotional_spend():
 
 def test_labour_is_its_own_assumption_step_with_margin_before_and_after():
     for name, ch in CHANNELS.items():
+        if not ch["dispute_labour_dollars"]:  # no chargeback, so no labour and no step
+            assert not any("Dispute Labour" in s["label"] for s in DEDUCTIONS[name]["steps"]), name
+            assert ch["contribution_margin_before_labour_pct"] == ch["contribution_margin_pct"], name
+            continue
         labour = _step(name, "Dispute Labour (assumption)")["value"]
         before = _step(name, "Before Dispute Labour")["cumulative"]
         assert round(before + labour, 2) == ch["contribution_dollars"], name

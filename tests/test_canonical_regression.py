@@ -86,7 +86,10 @@ class TestCinderhavenCanonicalRegression:
     # ------------------------------------------------------------------
 
     def test_total_revenue_matches_canonical(self, channels):
-        """Total revenue vs canonical combined_invoiced trailing_36m, ±2%.
+        """Total revenue vs the canon's retailers, distributors and DTC, trailing_36m, ±2%.
+
+        Those three are this tool's scope. combined_invoiced is the same sum until the data holds small accounts and
+        Amazon, which the page leaves out and says so.
 
         SSOT: reference/canonical_values.json, vendored from
         MsShawnP/cinderhaven-data-platform@7533264 (VERIFIED-AGAINST-PRODUCTION
@@ -95,11 +98,11 @@ class TestCinderhavenCanonicalRegression:
         canon = json.loads(
             (Path(__file__).resolve().parent.parent / "reference" / "canonical_values.json").read_text()
         )
-        target = canon["revenue"]["combined_invoiced"]["trailing_36m"]
+        target = sum(canon["revenue"][k]["trailing_36m"] for k in ("wholesale_retailer", "wholesale_distributor", "dtc_gross"))
         total = sum(c["revenue"] for c in channels)
         assert abs(total - target) / target < 0.02, (
             f"Total revenue ${total:,.0f} drifted >2% from canonical "
-            f"combined_invoiced trailing_36m ${target:,.0f}"
+            f"retailers, distributors and DTC trailing_36m ${target:,.0f}"
         )
 
     def test_blended_contribution_margin(self, channels):
