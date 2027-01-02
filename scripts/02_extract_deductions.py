@@ -41,6 +41,14 @@ TYPE_LABELS: dict[str, str] = {
     "damaged":        "Damaged Goods",
     "pallet_fine":    "Pallet Fines",
     "late_delivery":  "Late Delivery",
+    "late_otif":      "Late Delivery",
+    "damaged_unsaleables": "Damaged Goods",
+    "spoilage_shortdated": "Spoilage & Short-Dated",
+    "receiving_miscount": "Receiving Miscounts",
+    "label_pallet_asn": "Label, Pallet & Ship-Notice Fines",
+    "overage":        "Overage",
+    "post_audit":     "Post-Audit Claims",
+    "other":          "Other Deductions",
     "returns_refunds": "Returns & Refunds",
     "chargebacks_dtc": "Chargebacks",
     "shipping_fulfillment": "Shipping & Fulfillment",
@@ -56,6 +64,8 @@ LABOUR_LABEL = "Dispute Labour (assumption)"
 DEDUCTION_ORDER = [
     "promo_billback", "pricing_error", "short_ship", "slotting",
     "label_fine", "spoilage", "damaged", "pallet_fine", "late_delivery",
+    "label_pallet_asn", "spoilage_shortdated", "damaged_unsaleables", "late_otif",
+    "receiving_miscount", "overage", "post_audit", "other",
     "returns_refunds", "chargebacks_dtc",
 ]
 

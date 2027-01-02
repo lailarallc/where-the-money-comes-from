@@ -263,7 +263,9 @@ NOT_INSIDE_TRADE = """fd.deduction_id NOT IN (
 )"""
 
 TRADE_TYPES = {"promo_billback", "pricing_error", "short_ship", "slotting"}
-COMPLIANCE_TYPES = {"label_fine", "spoilage", "damaged", "pallet_fine", "late_delivery"}
+COMPLIANCE_TYPES = {"label_fine", "spoilage", "damaged", "pallet_fine", "late_delivery",
+                    "late_otif", "damaged_unsaleables", "spoilage_shortdated", "receiving_miscount",
+                    "label_pallet_asn", "overage", "post_audit", "other"}
 # Contribution definition R (owner ruling 2026-12-05): DTC subtracts shipping
 # and fulfilment, platform and payment fees, refunds and chargebacks.
 DTC_COST_TYPES = {"shipping_fulfillment", "platform_payment_fees", "returns_refunds", "chargebacks_dtc"}
