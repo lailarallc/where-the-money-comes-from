@@ -4,6 +4,7 @@ import { PlotChart } from '../../components/PlotChart'
 import { DataTable } from '../../components/DataTable'
 import { formatDollars } from '../../utils/format'
 import { displayLabel, relabelText } from '../../utils/displayLabel'
+import { FINDINGS } from '../../utils/findings'
 import { BasisNote } from '../../components/BasisNote'
 import './Chapter5.css'
 
@@ -88,8 +89,7 @@ export function Chapter5() {
     <div className="ch5">
       <p className="ch5-framing prose">
         The question is not whether to be in distribution. It is which channel turns a dollar of
-        revenue into more contribution. At Cinderhaven's current margin structure, retail wins: it
-        keeps roughly five more cents of every revenue dollar than distribution does.
+        revenue into more contribution. At Cinderhaven's current margin structure, retail wins: {FINDINGS.retailWins}.
       </p>
 
       <div className="ch5-chart-container">
@@ -111,10 +111,8 @@ export function Chapter5() {
 
       <div className="ch5-closing">
         <p className="ch5-closing-prose prose">
-          Every brand at this stage faces the same decision. Distribution looks low-friction: fewer
-          deductions, no slotting fees, no compliance fines. But distributors buy at lower wholesale
-          prices, and COGS eats a larger share of every dollar. Retail, net of all deductions, returns
-          roughly 51 cents of contribution per revenue dollar. Distribution returns 46 cents.
+          Every brand at this stage faces the same decision. {FINDINGS.lowFriction} at lower wholesale
+          prices, and COGS eats a larger share of every dollar. {FINDINGS.closing}
         </p>
         <p className="ch5-closing-prose prose">
           The implication is not to exit distribution. It is to stop treating distribution growth as

@@ -4,6 +4,7 @@ import { PlotChart } from '../../components/PlotChart'
 import { DataTable } from '../../components/DataTable'
 import { formatDollars, formatUnits } from '../../utils/format'
 import { displayLabel, displayName } from '../../utils/displayLabel'
+import { FINDINGS } from '../../utils/findings'
 import './Chapter4.css'
 
 const { walmart_volume_curve, walmart_inflection_volume } = scenariosData
@@ -69,7 +70,7 @@ export function Chapter4() {
   return (
     <div className="ch4">
       <p className="ch4-framing prose">
-        More {displayLabel('Walmart')} volume does not mean more contribution. Trade spend and chargebacks scale faster than revenue. Cinderhaven ships roughly 934,000 units a year through the {displayLabel('Walmart')} today (2.8 million across the three-year window), and each unit earns about $1.86 in contribution. But that average falls as volume grows: hold COGS steady and let promotional funding escalate with volume, and average contribution per unit crosses zero near 5.3 million units a year, nearly six times current volume. The {displayLabel('Walmart')}'s velocity requirements push brands up that curve year over year.
+        More {displayLabel('Walmart')} volume does not mean more contribution. Trade spend and chargebacks scale faster than revenue. {FINDINGS.scaleTrap} The {displayLabel('Walmart')}'s velocity requirements push brands up that curve year over year.
       </p>
       <div className="ch4-chart-container">
         <PlotChart
@@ -81,7 +82,7 @@ export function Chapter4() {
         <span className="ch4-annotation__line" /> Scale trap threshold: ~{formatUnits(walmart_inflection_volume)} units
       </div>
       <p className="ch4-footnote prose">
-        Anchored to Cinderhaven's observed FY2024-2026 economics with the {displayLabel('Walmart')}: 2.8M units at a $3.85 realized wholesale price and $1.86 contribution per unit. Volumes above current are modeled: trade-deduction rates escalate with volume at an assumed 1.8× promotional elasticity, while COGS and fixed costs are held constant per unit. Average contribution per unit includes trade spend, chargebacks, slotting amortization, and swell at the applicable volume tier.
+        Anchored to Cinderhaven's observed FY2024-2026 economics with the {displayLabel('Walmart')}: {FINDINGS.scaleAnchor}. Volumes above current are modeled: trade-deduction rates escalate with volume at an assumed 1.8× promotional elasticity, while COGS and fixed costs are held constant per unit. Average contribution per unit includes trade spend, chargebacks, slotting amortization, and swell at the applicable volume tier.
       </p>
 
       {/* Screen-reader data table */}

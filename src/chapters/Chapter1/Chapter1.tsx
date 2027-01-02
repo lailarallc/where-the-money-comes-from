@@ -4,7 +4,8 @@ import { PlotChart } from '../../components/PlotChart'
 import { DataTable } from '../../components/DataTable'
 import { formatDollars, formatPercent, formatUnits } from '../../utils/format'
 import { displayLabel, displayName } from '../../utils/displayLabel'
-import { ALLOWANCE_TERM, BEFORE_ALLOWANCE_COLUMN, PROMO_TERM } from '../../utils/basis'
+import { ALLOWANCE_TERM, BEFORE_ALLOWANCE_COLUMN, CHARGEBACK_TERM, PROMO_TERM } from '../../utils/basis'
+import { FINDINGS } from '../../utils/findings'
 import type { UseChannelSelectionReturn } from '../../hooks/useChannelSelection'
 import channelsData from '../../data/channels.json'
 import './Chapter1.css'
@@ -63,16 +64,15 @@ const VIEW_CONFIG: Record<
     field: 'contribution_dollars',
     xLabel: 'Contribution Dollars',
     tickFormat: formatDollars,
-    framing: `The same data, reframed by what each channel actually leaves in the business. The ${displayLabel('Walmart')} drops from first in revenue to third in contribution, behind the ${displayLabel('Whole Foods')} and the ${displayLabel('Kroger')}. The retail leaders, not distributors, surface as the highest-contribution channels.`,
-    footnote: `Contribution dollars = gross revenue minus COGS, ${ALLOWANCE_TERM}every deduction (before dispute recoveries), ${PROMO_TERM}and, for DTC, shipping, fees, refunds and chargebacks, then an assumed dispute labour cost. See How contribution is measured, at the end.`,
+    framing: `The same data, reframed by what each channel actually leaves in the business. ${FINDINGS.contributionRank}`,
+    footnote: `Contribution dollars = gross revenue minus COGS, ${ALLOWANCE_TERM}every deduction (before dispute recoveries), ${CHARGEBACK_TERM}${PROMO_TERM}and, for DTC, shipping, fees, refunds and chargebacks, then an assumed dispute labour cost. See How contribution is measured, at the end.`,
   },
   contribution_pct: {
     label: 'Contribution %',
     field: 'contribution_margin_pct',
     xLabel: 'Contribution Margin %',
     tickFormat: (d: number) => formatPercent(d),
-    framing:
-      'Retail channels earn roughly 51 cents per revenue dollar. Distributors earn 46 cents. The 5-point gap is structural: distributors buy at lower wholesale prices, so manufacturing cost consumes a larger share of every dollar.',
+    framing: FINDINGS.centsGap,
     footnote:
       'Contribution margin % = contribution dollars divided by gross revenue, after the assumed dispute labour. Figures exclude fixed overhead and tax.',
   },

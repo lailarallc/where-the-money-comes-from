@@ -2,7 +2,8 @@ import * as Plot from '@observablehq/plot'
 import channelsData from '../../data/channels.json'
 import { PlotChart } from '../../components/PlotChart'
 import { DataTable } from '../../components/DataTable'
-import { ALLOWANCE_TERM, PROMO_IN_DATA, PROMO_TERM } from '../../utils/basis'
+import { ALLOWANCE_TERM, CHARGEBACK_TERM, PROMO_IN_DATA, PROMO_TERM } from '../../utils/basis'
+import { FINDINGS } from '../../utils/findings'
 import type { UseChannelSelectionReturn } from '../../hooks/useChannelSelection'
 import { formatDollars } from '../../utils/format'
 import { displayName } from '../../utils/displayLabel'
@@ -108,7 +109,7 @@ export function Chapter2({ selection }: { selection: UseChannelSelectionReturn }
   return (
     <div className="ch2">
       <p className="ch2-framing prose">
-        Strip away revenue and look at what each unit actually earns: for wholesale channels, after every deduction{PROMO_IN_DATA ? ' and promotion' : ''}; for DTC, after shipping, platform fees, refunds and chargebacks; for every channel, after an assumed dispute labour cost. All three distributor channels sit at the bottom. Despite fewer deductions, distributors buy at lower wholesale prices, so COGS consumes a larger share of every dollar. Retail channels, deduction-heavy as they are, start from a higher price point that more than compensates. The blended gap is roughly five margin points: 51% retail versus 46% distribution.
+        Strip away revenue and look at what each unit actually earns: for wholesale channels, after every deduction{PROMO_IN_DATA ? ' and promotion' : ''}; for DTC, after shipping, platform fees, refunds and chargebacks; for every channel, after an assumed dispute labour cost. {FINDINGS.perUnitBottom} {FINDINGS.whyDistributionLags} Retail channels, deduction-heavy as they are, start from a higher price point that more than compensates. {FINDINGS.marginGap}
       </p>
       <div className="ch2-chart-container" onClick={handleClick}>
         <PlotChart
@@ -117,7 +118,7 @@ export function Chapter2({ selection }: { selection: UseChannelSelectionReturn }
         />
       </div>
       <p className="ch2-footnote prose">
-        Source: Cinderhaven platform data. Contribution = revenue minus COGS, {ALLOWANCE_TERM}all deductions, {PROMO_TERM}DTC
+        Source: Cinderhaven platform data. Contribution = revenue minus COGS, {ALLOWANCE_TERM}all deductions, {CHARGEBACK_TERM}{PROMO_TERM}DTC
         shipping, fees, refunds and chargebacks, and assumed dispute labour. See How contribution is measured, at the end.
       </p>
 

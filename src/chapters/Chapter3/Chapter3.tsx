@@ -5,7 +5,8 @@ import { WaterfallChart } from './WaterfallChart'
 import { DataTable } from '../../components/DataTable'
 import { formatDollars, formatPercent } from '../../utils/format'
 import { displayName } from '../../utils/displayLabel'
-import { ALLOWANCE_TERM, BEFORE_ALLOWANCE_COLUMN, PROMO_TERM, type ChannelAllowance } from '../../utils/basis'
+import { ALLOWANCE_TERM, BEFORE_ALLOWANCE_COLUMN, CHARGEBACK_TERM, PROMO_TERM, type ChannelAllowance } from '../../utils/basis'
+import { FINDINGS } from '../../utils/findings'
 import type { UseChannelSelectionReturn } from '../../hooks/useChannelSelection'
 import channelsData from '../../data/channels.json'
 import deductionsData from '../../data/deductions.json'
@@ -151,7 +152,7 @@ export function Chapter3({ selection }: Chapter3Props) {
       <p className="ch3-framing prose">
         Every retail channel carries a hidden layer of deductions between the invoice price and
         what actually reaches your bank account: slotting fees, chargebacks, OTIF penalties, label
-        fines. Distributor channels have far less of this overhead. Click any channel to see where
+        fines. {FINDINGS.hiddenLayer} Click any channel to see where
         its revenue actually goes, and how it compares to its structural opposite.
       </p>
 
@@ -167,7 +168,7 @@ export function Chapter3({ selection }: Chapter3Props) {
       </div>
 
       <p className="ch3-footnote prose">
-        Contribution dollars = gross revenue minus all deductions (before dispute recoveries), COGS, {ALLOWANCE_TERM}{PROMO_TERM}
+        Contribution dollars = gross revenue minus all deductions (before dispute recoveries), COGS, {ALLOWANCE_TERM}{CHARGEBACK_TERM}{PROMO_TERM}
         DTC shipping, fees, refunds and chargebacks, and dispute labour. Dispute labour is an
         assumption: 1.5 hours at $35 for every chargeback, disputed or not. Source: Cinderhaven FY2024-2026
         channel P&amp;L.

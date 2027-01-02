@@ -132,6 +132,12 @@ What retailers and distributors charge back comes off as a line named "Chargebac
 
 ---
 
+### 2027-01-02 — The page works its findings out from the data (owner asked for the rewrite)
+Sentences that name a best or worst channel, a gap or a ranking are built from the data the page loads, in `src/utils/findings.ts`. The published data and the rebuilt data rank channels differently, so a typed sentence would be wrong on one of them.
+**Do not:** type a figure or a ranking into the page's sentences. The unit test reads for them.
+
+---
+
 ## Reversed / Superseded
 
 When a decision is overturned:

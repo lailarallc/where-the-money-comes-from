@@ -165,44 +165,6 @@ class TestWaterfallVsChannels:
             )
 
 
-# ── Test 4 & 5: Walmart lowest, DTC highest contribution_per_unit ─────────────
-
-class TestChannelRanking:
-    """Business facts about channel economics that must hold in the data."""
-
-    def test_walmart_has_lowest_contribution_per_unit_among_traditional_retailers(self, channels):
-        """Walmart has the lowest per-unit contribution among non-club retailers (the central thesis).
-
-        Costco's club model (bulk, membership, no slotting) is excluded — its economics
-        are structurally distinct. Among traditional retailers Walmart is the low-margin anchor.
-        """
-        traditional = {
-            ch["channel"]: ch["contribution_per_unit"]
-            for ch in channels
-            if ch["channel_type"] == "retailer" and ch["channel"] != "Costco"
-        }
-        walmart = traditional.get("Walmart")
-        assert walmart is not None, "Walmart not found in channels.json"
-        for name, value in traditional.items():
-            if name != "Walmart":
-                assert walmart <= value, (
-                    f"Walmart contribution_per_unit ({walmart}) is not lower than "
-                    f"traditional retailer {name} ({value}). This contradicts the core business finding."
-                )
-
-    def test_dtc_has_highest_contribution_per_unit(self, channels):
-        """DTC should have the highest per-unit contribution (the capital reallocation case)."""
-        per_unit = {ch["channel"]: ch["contribution_per_unit"] for ch in channels}
-        dtc = per_unit.get("DTC")
-        assert dtc is not None, "DTC not found in channels.json"
-        for name, value in per_unit.items():
-            if name != "DTC":
-                assert dtc >= value, (
-                    f"DTC contribution_per_unit ({dtc}) is not higher than "
-                    f"{name} ({value}). This contradicts the DTC-reallocation argument."
-                )
-
-
 # ── Test 6: Scenario delta arithmetic ────────────────────────────────────────
 
 class TestScenarioDelta:

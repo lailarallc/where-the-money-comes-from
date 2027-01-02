@@ -7,6 +7,7 @@ import { Chapter3 } from './chapters/Chapter3/Chapter3'
 import { Chapter4 } from './chapters/Chapter4/Chapter4'
 import { Chapter5 } from './chapters/Chapter5/Chapter5'
 import { MethodNote } from './components/MethodNote'
+import { FINDINGS } from './utils/findings'
 import { BasisNote } from './components/BasisNote'
 import './App.css'
 
@@ -18,7 +19,7 @@ function App() {
       <header className="app-header">
         <div className="app-header__inner">
           <h1 className="brand-name">Where the Money Comes From</h1>
-          <p className="brand-subtitle">Cinderhaven's biggest channel by revenue is not its most profitable. Retail out-earns distribution on every dollar, roughly $54,000 more contribution per $1M of incremental revenue (FY2024-2026), and pushing more volume through the giant accounts erodes the very margin that makes them worth having.</p>
+          <p className="brand-subtitle">{FINDINGS.headline} Retail out-earns distribution on every dollar, roughly {FINDINGS.retailEdge} more contribution per $1M of incremental revenue (FY2024-2026), and pushing more volume through the giant accounts erodes the very margin that makes them worth having.</p>
           <p className="brand-subtitle" style={{ fontSize: "0.85em" }}>Cinderhaven Provisions is an invented company, and its figures are a synthetic dataset.</p>
         </div>
       </header>
