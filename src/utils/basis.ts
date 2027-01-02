@@ -9,7 +9,7 @@ export interface Basis {
   promo_in_data?: boolean
 }
 
-const method: Basis = methodJson
+const method = methodJson as Basis
 
 export const COUNTS_ALLOWANCE = (method.trade_allowance ?? 0) > 0
 export const PROMO_IN_DATA = method.promo_in_data ?? true
