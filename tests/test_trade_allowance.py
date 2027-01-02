@@ -55,7 +55,8 @@ def built(request):
     data = [CHANNELS.compute(r) for r in CHANNELS.load_channels(db)]
     meta = {r["key"]: r["value"] for r in db.execute("SELECT key, value FROM snapshot_meta")}
     method = CHANNELS.company_method(CHANNELS.build_method(data), data, json.loads(meta["platform"]),
-                                     json.loads(meta["promotions_priced"]), "2027-01-01")
+                                     json.loads(meta["promotions_priced"]), "2027-01-01",
+                                     sum(r["dispute_events"] for r in CHANNELS.load_channels(db)))
     return float(request.param or 0), {c["channel"]: c for c in data}, method, db
 
 
@@ -94,6 +95,22 @@ def test_the_bridge_ends_on_the_platforms_margin_and_adds_up(built):
     assert round(sum(r["amount"] for r in rows), 2) == total["amount"]
     assert round(sum(r["pts"] for r in rows), 2) == total["pts"]
     assert rows[-1]["label"] == "Not explained"
+
+
+def test_a_bridge_with_a_forgotten_cost_does_not_close(built):
+    from test_canonical_regression import bridge_closes
+    _, data, _, db = built
+    platform = json.loads(dict(db.execute("SELECT key, value FROM snapshot_meta").fetchall())["platform"])
+
+    def bridge(rows):
+        return CHANNELS.company_method(CHANNELS.build_method(rows), rows, platform, False, "2027-01-01", 1)
+    rows = list(data.values())
+    gap = next(r["amount"] for r in bridge(rows)["bridge"] if r["label"] == "Not explained")
+    closed = {**platform, "contribution": platform["contribution"] - gap}
+    platform = closed
+    assert bridge_closes(bridge(rows))
+    forgotten = [{**r, "contribution_dollars": r["contribution_dollars"] + r.get("trade_allowance_dollars", 0)} for r in rows]
+    assert not bridge_closes(bridge(forgotten))
 
 
 def test_scenarios_count_it_and_show_the_figure_before_it(built):

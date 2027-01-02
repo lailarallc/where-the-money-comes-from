@@ -74,7 +74,7 @@ def load_channels(db: sqlite3.Connection) -> list[dict]:
     cur = db.cursor()
     cur.execute("""
         SELECT channel, channel_type, gross_revenue, cogs_amount,
-               total_deductions, promo_costs, trade_allowance, overhead_cost, units_sold
+               total_deductions, promo_costs, trade_allowance, overhead_cost, units_sold, dispute_events
         FROM channels
         ORDER BY gross_revenue DESC
     """)
@@ -119,7 +119,7 @@ def compute(row: dict) -> dict:
     }
 
 
-def company_method(method: dict, data: list[dict], platform: dict, promo_in_data: bool, pulled_on: str) -> dict:
+def company_method(method: dict, data: list[dict], platform: dict, promo_in_data: bool, pulled_on: str, chargebacks: int) -> dict:
     """The same note on data that carries the trade allowance: the basis, the figure before it, and a bridge the platform's
     own margin table closes."""
     allowance = round(sum(c.get("trade_allowance_dollars", 0) for c in data), 2)
@@ -129,6 +129,7 @@ def company_method(method: dict, data: list[dict], platform: dict, promo_in_data
         "trade_allowance": allowance,
         "margin_before_allowance_pct": round((method["contribution"] + allowance) / method["revenue"] * 100, 2),
         "promo_in_data": promo_in_data,
+        "chargebacks_3yr": chargebacks,
         "recorded_dispute_hours_3yr": platform["recorded_hours"],
         "data_copy_date": pulled_on,
         "canon_pct": bridge[-1]["pts"],
@@ -231,7 +232,8 @@ def main() -> None:
 
     method = build_method(data)
     if "platform" in meta:
-        method = company_method(method, data, json.loads(meta["platform"]), json.loads(meta["promotions_priced"]), meta["exported_at"][:10])
+        method = company_method(method, data, json.loads(meta["platform"]), json.loads(meta["promotions_priced"]), meta["exported_at"][:10],
+                                sum(r["dispute_events"] for r in rows))
     with open(METHOD_PATH, "w") as f:
         json.dump(method, f, indent=2)
     print(f"Written: {METHOD_PATH}")

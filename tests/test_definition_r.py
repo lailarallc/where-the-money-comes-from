@@ -64,6 +64,8 @@ def test_method_bridge_sums_to_the_canon():
 def test_method_note_states_recorded_hours_and_data_copy():
     if "trade_allowance" in METHOD:  # a refreshed copy dates itself and carries its own hours
         assert METHOD["recorded_dispute_hours_3yr"] > 0 and METHOD["data_copy_date"] >= "2027-01-01"
+        labour = sum(c["dispute_labour_dollars"] for c in CHANNELS.values())
+        assert METHOD["assumed_dispute_hours_3yr"] == METHOD["chargebacks_3yr"] * 1.5 == round(labour / 35, 2)
         return
     assert METHOD["recorded_dispute_hours_3yr"] > METHOD["assumed_dispute_hours_3yr"]
     assert METHOD["assumed_dispute_hours_3yr"] == 5142.0  # 3,428 chargebacks x 1.5 h

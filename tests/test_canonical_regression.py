@@ -46,6 +46,13 @@ def snapshot_db():
     conn.close()
 
 
+def bridge_closes(method):
+    """The tool's margin reaches the platform's own, row by row, with nothing left over but rounding."""
+    *rows, total = method["bridge"]
+    left_over = next(r for r in rows if r["label"] == "Not explained")
+    return abs(left_over["amount"]) <= 1 and abs(left_over["pts"]) <= 0.05 and total["pts"] == method["canon_pct"]
+
+
 class TestCinderhavenCanonicalRegression:
     """Guard-rails for the baked Cinderhaven channel dataset."""
 
@@ -107,10 +114,11 @@ class TestCinderhavenCanonicalRegression:
         margin = total_contrib / total_rev
         method = json.loads((Path(__file__).resolve().parent.parent / "src" / "data" / "method.json").read_text())
         if "trade_allowance" in method:
-            # On data with the trade allowance a band is not needed: the bridge to the platform's own margin must close.
-            left_over = next(r for r in method["bridge"] if r["label"] == "Not explained")
-            assert abs(left_over["pts"]) < 0.5, left_over
-            return
+            # The band was set on a margin that left the allowance out, so it holds that figure, which the page still shows.
+            # The margin after it is held to the platform's own by the bridge.
+            margin = (total_contrib + sum(c.get("trade_allowance_dollars", 0) for c in channels)) / total_rev
+            assert round(margin * 100, 2) == method["margin_before_allowance_pct"]
+            assert bridge_closes(method), method["bridge"]
         assert 0.45 < margin < 0.55, (
             f"Blended contribution margin {margin:.4f} outside 45%-55% range"
         )
