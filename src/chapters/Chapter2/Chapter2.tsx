@@ -109,7 +109,7 @@ export function Chapter2({ selection }: { selection: UseChannelSelectionReturn }
   return (
     <div className="ch2">
       <p className="ch2-framing prose">
-        Strip away revenue and look at what each unit actually earns: for wholesale channels, after every deduction{PROMO_IN_DATA ? ' and promotion' : ''}; for DTC, after shipping, platform fees, refunds and chargebacks; for every channel, after an assumed dispute labour cost. {FINDINGS.perUnitBottom} {FINDINGS.whyDistributionLags} Retail channels, deduction-heavy as they are, start from a higher price point that more than compensates. {FINDINGS.marginGap}
+        Strip away revenue and look at what each unit actually earns: for wholesale channels, after every deduction{PROMO_IN_DATA ? ' and promotion' : ''}; for DTC, after shipping, platform fees, refunds and chargebacks; for every channel, after an assumed cost of labour on every chargeback, disputed or not. {FINDINGS.perUnitBottom} {FINDINGS.whyDistributionLags} Retail channels, deduction-heavy as they are, start from a higher price point that more than compensates. {FINDINGS.marginGap}
       </p>
       <div className="ch2-chart-container" onClick={handleClick}>
         <PlotChart
@@ -119,7 +119,7 @@ export function Chapter2({ selection }: { selection: UseChannelSelectionReturn }
       </div>
       <p className="ch2-footnote prose">
         Source: Cinderhaven platform data. Contribution = revenue minus COGS, {ALLOWANCE_TERM}all deductions, {CHARGEBACK_TERM}{PROMO_TERM}DTC
-        shipping, fees, refunds and chargebacks, and assumed dispute labour. See How contribution is measured, at the end.
+        shipping, fees, refunds and chargebacks, and assumed labour on chargebacks. See How contribution is measured, at the end.
       </p>
 
       <DataTable

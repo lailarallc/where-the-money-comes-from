@@ -25,6 +25,12 @@ const OPERATING_COST_LABELS = new Set([
   'Dispute Labour (assumption)',
 ])
 
+/** What the chart calls two steps of the data: the labour is charged on every chargeback, not on disputes. */
+const SHOWN_LABEL: Record<string, string> = {
+  'Dispute Labour (assumption)': 'Chargeback Labour (assumed)',
+  'Before Dispute Labour': 'Before Chargeback Labour',
+}
+
 function getBarColor(step: WaterfallStep, index: number): string {
   if (step.is_subtotal || step.is_total) return 'var(--color-navy)'
   if (index === 0) return 'var(--color-hk-35)'
@@ -87,6 +93,7 @@ export function WaterfallChart({ title, steps, ariaLabel }: WaterfallChartProps)
 
         return {
           ...step,
+          label: SHOWN_LABEL[step.label] ?? step.label,
           y1,
           y2,
           fill: getBarColor(step, i),

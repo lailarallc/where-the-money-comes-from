@@ -19,7 +19,7 @@ export function MethodNote() {
       <p className="method-note__prose prose">
         Contribution is revenue minus cost of goods, {ALLOWANCE_TERM}every retailer and distributor deduction{COUNTS_CHARGEBACKS ? ' and chargeback' : ''},
         {PROMO_IN_DATA ? ' promotional spend,' : ''} and, for direct-to-consumer, shipping and fulfilment, platform and payment fees, refunds and
-        chargebacks. It then subtracts dispute labour. Deductions are counted before any money recovered
+        chargebacks. It then subtracts assumed labour on chargebacks. Deductions are counted before any money recovered
         through disputes.
       </p>
       {COUNTS_ALLOWANCE && (
@@ -31,7 +31,7 @@ export function MethodNote() {
         </p>
       )}
       <p className="method-note__prose prose">
-        Dispute labour is an assumption, not a recorded cost: {method.labour_hours_per_chargeback} hours at $
+        Labour on chargebacks is an assumption, not a recorded cost: {method.labour_hours_per_chargeback} hours at $
         {method.labour_rate} for every chargeback, whether or not it was disputed. Chapter 3 shows it as its
         own step. Across all channels, FY2024-2026, the margin is {method.margin_before_labour_pct.toFixed(2)}%
         before it and {method.margin_pct.toFixed(2)}% after it. Recorded dispute hours in the data run{' '}

@@ -41,7 +41,7 @@ function labourMarginLine(channel: string): string {
   if (!row) return ''
   const beforeAllowance = (row as ChannelAllowance).contribution_margin_before_allowance_pct
   const allowance = beforeAllowance == null ? '' : `, against ${formatPercent(beforeAllowance)} before the trade allowance`
-  return `${displayName(channel)}: ${formatPercent(row.contribution_margin_before_labour_pct)} margin before assumed dispute labour, ${formatPercent(row.contribution_margin_pct)} after${allowance}`
+  return `${displayName(channel)}: ${formatPercent(row.contribution_margin_before_labour_pct)} margin before assumed labour on chargebacks, ${formatPercent(row.contribution_margin_pct)} after${allowance}`
 }
 
 function getDeductionSteps(channel: string) {
@@ -169,7 +169,7 @@ export function Chapter3({ selection }: Chapter3Props) {
 
       <p className="ch3-footnote prose">
         Contribution dollars = gross revenue minus all deductions (before dispute recoveries), COGS, {ALLOWANCE_TERM}{CHARGEBACK_TERM}{PROMO_TERM}
-        DTC shipping, fees, refunds and chargebacks, and dispute labour. Dispute labour is an
+        DTC shipping, fees, refunds and chargebacks, and labour on chargebacks. That labour is an
         assumption: 1.5 hours at $35 for every chargeback, disputed or not. Source: Cinderhaven FY2024-2026
         channel P&amp;L.
       </p>
@@ -197,7 +197,7 @@ export function Chapter3({ selection }: Chapter3Props) {
           <p className="ch3-footnote prose" data-testid="labour-margin-line">
             {labourMarginLine(selected)}
             {showSideBySide && comparisonChannel ? `. ${labourMarginLine(comparisonChannel)}` : ''}.
-            Dispute labour is an assumption: 1.5 hours at $35 for every chargeback, disputed or not.
+            Labour on chargebacks is an assumption: 1.5 hours at $35 for every chargeback, disputed or not.
           </p>
 
           <div className={showSideBySide ? 'ch3-waterfall-grid' : undefined}>

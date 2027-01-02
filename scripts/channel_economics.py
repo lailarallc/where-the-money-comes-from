@@ -121,7 +121,7 @@ def bridge(contribution: float, labour: float, platform: dict, years: int = 1) -
 
     rows = [
         step("This tool: total contribution", contribution),
-        step("Add back dispute labour (an assumption here; the company margin counts no labour)", labour),
+        step("Add back labour on chargebacks (an assumption here; the company margin counts no labour)", labour),
         step("Add dispute recoveries (the company margin counts them; this tool uses deductions before recoveries)", platform["recoveries"] / years),
         step("Add small accounts and Amazon, which this tool leaves out", platform["other_channels"] / years),
     ]

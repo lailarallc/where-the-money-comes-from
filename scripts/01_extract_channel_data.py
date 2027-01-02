@@ -170,7 +170,7 @@ def build_method(data: list[dict]) -> dict:
         "canon_pct": canon_pct,
         "bridge": [
             {"label": "This tool: total contribution (definition R)", "amount": contribution, "pts": pts(contribution)},
-            {"label": "Add back dispute labour (an assumption here; the canon counts no labour)", "amount": labour, "pts": pts(labour)},
+            {"label": "Add back labour on chargebacks (an assumption here; the canon counts no labour)", "amount": labour, "pts": pts(labour)},
             {"label": "Add retailer dispute recoveries (the canon nets recoveries; R uses deductions before recoveries)", "amount": RETAILER_RECOVERIES, "pts": pts(RETAILER_RECOVERIES)},
             {"label": "Subtract retailer chargeback dollars (the canon subtracts them; R charges only the labour on them)", "amount": -RETAILER_CHARGEBACK_DOLLARS, "pts": -pts(RETAILER_CHARGEBACK_DOLLARS)},
             # Residual points close the column exactly, so the lines sum to the canon

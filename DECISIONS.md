@@ -146,3 +146,8 @@ When a decision is overturned:
 3. Note the link in both directions
 
 This preserves the history of why something is the way it is.
+
+## 2027-01-02 — The labour line says it counts chargebacks (owner asked; the reviewer ruled)
+The assumed labour is charged on every chargeback, disputed or not (owner ruling 2026-12-05). It does not count disputes of deductions, which are a different and smaller number in the rebuilt data. So the page calls it labour on chargebacks, not dispute labour. What it counts, its rate and every figure are unchanged.
+The data's step labels keep their names, which tests and code look up; the chart shows the new words.
+**Do not:** call it dispute labour on the page, or change what it counts without the owner.

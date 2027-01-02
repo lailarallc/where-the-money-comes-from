@@ -65,7 +65,7 @@ const VIEW_CONFIG: Record<
     xLabel: 'Contribution Dollars',
     tickFormat: formatDollars,
     framing: `The same data, reframed by what each channel actually leaves in the business. ${FINDINGS.contributionRank}`,
-    footnote: `Contribution dollars = gross revenue minus COGS, ${ALLOWANCE_TERM}every deduction (before dispute recoveries), ${CHARGEBACK_TERM}${PROMO_TERM}and, for DTC, shipping, fees, refunds and chargebacks, then an assumed dispute labour cost. See How contribution is measured, at the end.`,
+    footnote: `Contribution dollars = gross revenue minus COGS, ${ALLOWANCE_TERM}every deduction (before dispute recoveries), ${CHARGEBACK_TERM}${PROMO_TERM}and, for DTC, shipping, fees, refunds and chargebacks, then an assumed cost of labour on every chargeback, disputed or not. See How contribution is measured, at the end.`,
   },
   contribution_pct: {
     label: 'Contribution %',
@@ -74,7 +74,7 @@ const VIEW_CONFIG: Record<
     tickFormat: (d: number) => formatPercent(d),
     framing: FINDINGS.centsGap,
     footnote:
-      'Contribution margin % = contribution dollars divided by gross revenue, after the assumed dispute labour. Figures exclude fixed overhead and tax.',
+      'Contribution margin % = contribution dollars divided by gross revenue, after the assumed labour on chargebacks. Figures exclude fixed overhead and tax.',
   },
 }
 
