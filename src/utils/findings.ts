@@ -30,7 +30,7 @@ const NOT_A_DEDUCTION = ['Gross Revenue', 'Trade Allowance', 'COGS', 'Promo Cost
 const CLEARLY_LIGHTER = 0.6
 
 const ranked = (rows: ChannelRow[], key: (c: ChannelRow) => number) => [...rows].sort((a, b) => key(b) - key(a))
-const list = (names: string[]) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`)
+const list = (names: string[]) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`)
 const the = (c: ChannelRow) => `the ${displayLabel(c.channel)}`
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 /** A share of revenue, and the gap between two of them, to one decimal: the gap is of the figures shown, so they add up. */
