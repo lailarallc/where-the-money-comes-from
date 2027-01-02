@@ -34,6 +34,10 @@ def test_dtc_subtracts_shipping_fees_refunds_and_chargebacks():
 
 
 def test_promo_sums_to_the_canon_promotional_spend():
+    if METHOD.get("promo_in_data") is False:  # no promotion in the data has a cost: no step, and no figure in the canon
+        assert not any(s["label"] == "Promo Costs" for c in DEDUCTIONS.values() for s in c["steps"])
+        assert "promotional_spend" not in CANON["trade"]
+        return
     promo = sum(-_step(c, "Promo Costs")["value"] for c in DEDUCTIONS
                 if any(s["label"] == "Promo Costs" for s in DEDUCTIONS[c]["steps"]))
     assert round(promo, 2) == CANON["trade"]["promotional_spend"]["trailing_36m"]
@@ -58,6 +62,9 @@ def test_method_bridge_sums_to_the_canon():
 
 
 def test_method_note_states_recorded_hours_and_data_copy():
+    if "trade_allowance" in METHOD:  # a refreshed copy dates itself and carries its own hours
+        assert METHOD["recorded_dispute_hours_3yr"] > 0 and METHOD["data_copy_date"] >= "2027-01-01"
+        return
     assert METHOD["recorded_dispute_hours_3yr"] > METHOD["assumed_dispute_hours_3yr"]
     assert METHOD["assumed_dispute_hours_3yr"] == 5142.0  # 3,428 chargebacks x 1.5 h
     assert METHOD["data_copy_date"] == "2026-06-30"

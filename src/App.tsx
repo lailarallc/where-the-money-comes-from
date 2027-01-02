@@ -7,6 +7,7 @@ import { Chapter3 } from './chapters/Chapter3/Chapter3'
 import { Chapter4 } from './chapters/Chapter4/Chapter4'
 import { Chapter5 } from './chapters/Chapter5/Chapter5'
 import { MethodNote } from './components/MethodNote'
+import { BasisNote } from './components/BasisNote'
 import './App.css'
 
 function App() {
@@ -32,6 +33,7 @@ function App() {
               <h2 className="chapter-heading">The Revenue Illusion</h2>
             </div>
             <Chapter1 selection={selection} />
+            <BasisNote />
           </section>
 
           <section id="chapter-2" className="chapter-section">
@@ -40,6 +42,7 @@ function App() {
               <h2 className="chapter-heading">The Per-Unit Showdown</h2>
             </div>
             <Chapter2 selection={selection} />
+            <BasisNote />
           </section>
 
           <section id="chapter-3" className="chapter-section">
@@ -48,6 +51,7 @@ function App() {
               <h2 className="chapter-heading">The Hidden Tax of Retail</h2>
             </div>
             <Chapter3 selection={selection} />
+            <BasisNote />
           </section>
 
           <section id="chapter-4" className="chapter-section">
@@ -56,6 +60,7 @@ function App() {
               <h2 className="chapter-heading">The Scale Trap</h2>
             </div>
             <Chapter4 />
+            <BasisNote />
           </section>
 
           <section id="chapter-5" className="chapter-section">

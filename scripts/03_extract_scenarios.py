@@ -52,7 +52,7 @@ def load_channels(db: sqlite3.Connection) -> dict[str, dict]:
     cur = db.cursor()
     cur.execute("""
         SELECT channel, channel_type, gross_revenue, cogs_amount,
-               total_deductions, promo_costs, overhead_cost, units_sold
+               total_deductions, promo_costs, trade_allowance, overhead_cost, units_sold
         FROM channels
     """)
     rows = cur.fetchall()
@@ -66,6 +66,7 @@ def contribution(row: dict) -> float:
     return (
         row["gross_revenue"]
         - row["cogs_amount"]
+        - row["trade_allowance"]
         - row["total_deductions"]
         - row["promo_costs"]
         - row["overhead_cost"]
@@ -109,10 +110,15 @@ def capital_allocation(channels: dict[str, dict]) -> dict:
     delta = round(dist_incremental - retail_incremental, 0)
     delta_pct = round(delta / retail_incremental, 4) if retail_incremental else 0.0
 
+    def before_allowance(rows: list[dict], contrib: float, rev: float) -> dict:
+        allowance = sum(r["trade_allowance"] for r in rows)
+        return {"margin_before_allowance_pct": round((contrib + allowance) / rev, 4)} if allowance else {}
+
     return {
         "retailer": {
             "label": f"${INCREMENTAL_REVENUE // 1_000_000}M revenue → Retail",
             "margin_pct": round(retail_margin, 4),
+            **before_allowance(retail_rows, retail_total_contrib, retail_total_rev),
             "incremental_contribution": retail_incremental,
             "assumption": (
                 f"Blended contribution margin of {retail_margin:.1%} "
@@ -123,6 +129,7 @@ def capital_allocation(channels: dict[str, dict]) -> dict:
         "distributor": {
             "label": f"${INCREMENTAL_REVENUE // 1_000_000}M revenue → Distribution",
             "margin_pct": round(dist_margin, 4),
+            **before_allowance(distributor_rows, dist_total_contrib, dist_total_rev),
             "incremental_contribution": dist_incremental,
             "assumption": (
                 f"Blended contribution margin of {dist_margin:.1%} "
@@ -148,7 +155,7 @@ def walmart_volume_curve(channels: dict[str, dict]) -> tuple[list[dict], int]:
       channels.json (price × (1 − cogs_ratio − other_rate − base_ded_rate)).
       Above base volume, only the deduction rate escalates, at PROMO_ELASTICITY —
       capturing real-world Walmart promotional funding escalation. COGS and fixed
-      costs (promo + dispute overhead) are held constant per revenue dollar.
+      costs (trade allowance, promo + dispute overhead) are held constant per revenue dollar.
     """
     walmart = channels.get("Walmart")
     if not walmart:
@@ -165,7 +172,7 @@ def walmart_volume_curve(channels: dict[str, dict]) -> tuple[list[dict], int]:
     annual_rev = walmart["gross_revenue"] / SNAPSHOT_YEARS
     annual_cogs = walmart["cogs_amount"] / SNAPSHOT_YEARS
     annual_ded = walmart["total_deductions"] / SNAPSHOT_YEARS
-    annual_other = (walmart["promo_costs"] + walmart["overhead_cost"]) / SNAPSHOT_YEARS
+    annual_other = (walmart["trade_allowance"] + walmart["promo_costs"] + walmart["overhead_cost"]) / SNAPSHOT_YEARS
 
     # Real realized wholesale price and current annual volume — no assumptions.
     realized_price = walmart["gross_revenue"] / units_sold
@@ -173,7 +180,7 @@ def walmart_volume_curve(channels: dict[str, dict]) -> tuple[list[dict], int]:
 
     cogs_ratio = annual_cogs / annual_rev if annual_rev else 0.0
     base_ded_rate = annual_ded / annual_rev if annual_rev else 0.0
-    # Promo + dispute overhead as a share of revenue, held constant (does not
+    # Trade allowance (a rate on every order), promo and dispute overhead as a share of revenue, held constant (does not
     # escalate with volume the way trade deductions do).
     other_rate = annual_other / annual_rev if annual_rev else 0.0
 

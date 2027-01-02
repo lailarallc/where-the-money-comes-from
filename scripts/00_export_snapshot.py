@@ -27,11 +27,15 @@ Schema notes:
 """
 
 import argparse
+import json
 import os
 import sqlite3
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import channel_economics
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -65,6 +69,7 @@ CREATE TABLE IF NOT EXISTS channels (
     cogs_amount     REAL,     -- manufacturing COGS (cogs_ratio × gross_revenue)
     total_deductions REAL,    -- sum of all deduction line items
     promo_costs     REAL,
+    trade_allowance REAL NOT NULL DEFAULT 0,  -- what the orders accrued; 0 on a baseline that predates it
     overhead_cost   REAL,     -- dispute-labor overhead (hours × $35/hr)
     disputes        INTEGER,
     dispute_events  INTEGER,
@@ -345,6 +350,7 @@ def seed_snapshot(db: sqlite3.Connection) -> None:
                 (q_start, channel, total),
             )
 
+    cur.execute("DELETE FROM snapshot_meta WHERE key IN ('promotions_priced', 'platform')")
     now = datetime.now(timezone.utc).isoformat()
     cur.execute(
         "INSERT OR REPLACE INTO snapshot_meta (key, value) VALUES (?, ?)",
@@ -386,51 +392,10 @@ def live_export(db: sqlite3.Connection, query, source: str) -> None:
     """Export from Postgres and write to snapshot.db."""
     cur = db.cursor()
 
-    # Revenue by channel
-    print("Fetching revenue…")
-    revenue_rows = query("""
-        SELECT channel, channel_type, revenue FROM (
-            SELECT dr.retailer_name AS channel, 'retailer' AS channel_type,
-                   ROUND(SUM(fo.total_value)::numeric, 2) AS revenue
-            FROM public_marts.fct_retailer_orders fo
-            JOIN public_marts.dim_retailers dr ON dr.retailer_id = fo.retailer_id
-            GROUP BY dr.retailer_name
-            UNION ALL
-            SELECT dd.distributor_name AS channel, 'distributor' AS channel_type,
-                   ROUND(SUM(fo.total_value)::numeric, 2) AS revenue
-            FROM public_marts.fct_distributor_orders fo
-            JOIN public_marts.dim_distributors dd ON dd.distributor_id = fo.distributor_id
-            GROUP BY dd.distributor_name
-            UNION ALL
-            SELECT 'DTC' AS channel, 'dtc' AS channel_type,
-                   ROUND(SUM(fo.gross_revenue)::numeric, 2) AS revenue
-            FROM public_marts.fct_dtc_orders fo
-        ) combined ORDER BY channel;
-    """)
-
-    # Units by channel
-    print("Fetching units…")
-    units_rows = query("""
-        SELECT channel, units FROM (
-            SELECT dr.retailer_name AS channel,
-                   SUM(fo.total_units)::int AS units
-            FROM public_marts.fct_retailer_orders fo
-            JOIN public_marts.dim_retailers dr ON dr.retailer_id = fo.retailer_id
-            GROUP BY dr.retailer_name
-            UNION ALL
-            SELECT dd.distributor_name AS channel,
-                   SUM(fo.total_units)::int AS units
-            FROM public_marts.fct_distributor_orders fo
-            JOIN public_marts.dim_distributors dd ON dd.distributor_id = fo.distributor_id
-            GROUP BY dd.distributor_name
-            UNION ALL
-            SELECT 'DTC' AS channel,
-                   SUM(fo.total_units)::int AS units
-            FROM public_marts.fct_dtc_orders fo
-        ) combined ORDER BY channel;
-    """)
-
-    units_by_channel = {r["channel"]: int(r["units"]) for r in units_rows if r.get("channel")}
+    # Revenue, units, cost of goods, trade allowance, promotion cost and DTC's own costs
+    print("Fetching channel economics…")
+    econ = channel_economics.read(query)
+    priced = econ["promo"] is not None  # no cost on any promotion: it is not in the data, which is not $0
 
     # Deductions by channel × type
     print("Fetching deductions…")
@@ -454,55 +419,9 @@ def live_export(db: sqlite3.Connection, query, source: str) -> None:
         ) combined ORDER BY channel, total_amount DESC;
     """)
 
-    # DTC channel costs (definition R): one row per cost type, same shape as
-    # the deduction rows above. Not run against the live DB at time of writing
-    # (production login failed 2026-12-05); column names follow fct_dtc_orders.
-    print("Fetching DTC channel costs…")
-    ded_rows += query("""
-        SELECT 'DTC' AS channel, deduction_type, event_count, total_amount FROM (
-            SELECT 'shipping_fulfillment' AS deduction_type, COUNT(*)::int AS event_count,
-                   ROUND(SUM(fulfillment_cost)::numeric, 2) AS total_amount
-            FROM public_marts.fct_dtc_orders
-            UNION ALL
-            SELECT 'platform_payment_fees', COUNT(*)::int,
-                   ROUND(SUM(COALESCE(processing_fee, 0) + COALESCE(platform_fee, 0))::numeric, 2)
-            FROM public_marts.fct_dtc_orders
-            UNION ALL
-            SELECT 'returns_refunds', SUM(refund_count)::int,
-                   ROUND(SUM(total_refund_amount)::numeric, 2)
-            FROM public_marts.fct_dtc_orders
-            UNION ALL
-            SELECT 'chargebacks_dtc', SUM(chargeback_count)::int,
-                   ROUND(SUM(total_chargeback_amount)::numeric, 2)
-            FROM public_marts.fct_dtc_orders
-        ) dtc;
-    """)
-
-    # Quarterly revenue
-    print("Fetching quarterly revenue…")
-    qrev_rows = query("""
-        SELECT quarter_start, channel, revenue FROM (
-            SELECT DATE_TRUNC('quarter', fo.po_date)::date AS quarter_start,
-                   dr.retailer_name AS channel,
-                   ROUND(SUM(fo.total_value)::numeric, 2) AS revenue
-            FROM public_marts.fct_retailer_orders fo
-            JOIN public_marts.dim_retailers dr ON dr.retailer_id = fo.retailer_id
-            GROUP BY DATE_TRUNC('quarter', fo.po_date), dr.retailer_name
-            UNION ALL
-            SELECT DATE_TRUNC('quarter', fo.po_date)::date AS quarter_start,
-                   dd.distributor_name AS channel,
-                   ROUND(SUM(fo.total_value)::numeric, 2) AS revenue
-            FROM public_marts.fct_distributor_orders fo
-            JOIN public_marts.dim_distributors dd ON dd.distributor_id = fo.distributor_id
-            GROUP BY DATE_TRUNC('quarter', fo.po_date), dd.distributor_name
-            UNION ALL
-            SELECT DATE_TRUNC('quarter', fo.created_at)::date AS quarter_start,
-                   'DTC' AS channel,
-                   ROUND(SUM(fo.gross_revenue)::numeric, 2) AS revenue
-            FROM public_marts.fct_dtc_orders fo
-            GROUP BY DATE_TRUNC('quarter', fo.created_at)
-        ) combined ORDER BY quarter_start, channel;
-    """)
+    # DTC channel costs (definition R): one row per cost type, same shape as the deduction rows above.
+    ded_rows += [{"channel": "DTC", "deduction_type": kind, "event_count": count, "total_amount": amount}
+                 for kind, (amount, count) in econ["dtc"].items()]
 
     # Quarterly deductions
     print("Fetching quarterly deductions…")
@@ -546,45 +465,25 @@ def live_export(db: sqlite3.Connection, query, source: str) -> None:
     cb_by_channel = {r["channel"]: int(r["chargebacks"])
                      for r in cb_rows if r.get("channel")}
 
-    # Promo costs by channel
-    print("Fetching promo costs…")
-    promo_rows = query("""
-        SELECT retailer AS channel,
-               ROUND(SUM(promo_cost)::numeric, 2) AS total_promo
-        FROM public_marts.fct_promotions
-        GROUP BY retailer;
-    """)
-    promo_by_channel = {r["channel"]: float(r["total_promo"])
-                        for r in promo_rows if r.get("channel")}
-
     # Clear and repopulate
     for table in ("channels", "deductions", "quarterly_revenue", "quarterly_deductions"):
         cur.execute(f"DELETE FROM {table}")
 
-    # COGS ratios are not in the live schema — use seed ratios.
-    # Chargebacks, promo costs, and overhead are now data-driven.
-    for row in revenue_rows:
-        channel = row["channel"]
-        ctype = row["channel_type"]
-        revenue = float(row["revenue"])
-        cogs_ratio = COGS_RATIOS[channel]
-        cogs = round(revenue * cogs_ratio, 2)
+    for channel, figures in econ["channels"].items():
         chargebacks = cb_by_channel.get(channel, 0)
-        promo = promo_by_channel.get(channel, 0.0)
-        hours = chargebacks * HOURS_PER_CHARGEBACK
-        overhead = round(hours * OVERHEAD_RATE, 2)
+        overhead = round(chargebacks * HOURS_PER_CHARGEBACK * OVERHEAD_RATE, 2)
         # Deductions will be summed separately below
         cur.execute(
             """
             INSERT OR REPLACE INTO channels
               (channel, channel_type, gross_revenue, cogs_amount,
-               total_deductions, promo_costs, overhead_cost,
+               total_deductions, promo_costs, trade_allowance, overhead_cost,
                disputes, dispute_events, units_sold)
-            VALUES (?, ?, ?, ?, 0, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?)
             """,
-            (channel, ctype, revenue, cogs,
-             promo, overhead, chargebacks, chargebacks,
-             units_by_channel.get(channel)),
+            (channel, CHANNEL_TYPES[channel], figures["revenue"], figures["cogs"],
+             (econ["promo"] or {}).get(channel, 0.0), figures["trade"], overhead, chargebacks, chargebacks,
+             int(figures["units"])),
         )
 
     for row in ded_rows:
@@ -602,11 +501,12 @@ def live_export(db: sqlite3.Connection, query, source: str) -> None:
             (amount, channel),
         )
 
-    for row in qrev_rows:
-        cur.execute(
-            "INSERT OR REPLACE INTO quarterly_revenue (quarter_start, channel, revenue) VALUES (?, ?, ?)",
-            (row["quarter_start"], row["channel"], float(row["revenue"])),
-        )
+    for quarter, by_channel in econ["quarters"].items():
+        for channel, figures in by_channel.items():
+            cur.execute(
+                "INSERT OR REPLACE INTO quarterly_revenue (quarter_start, channel, revenue) VALUES (?, ?, ?)",
+                (quarter, channel, figures["revenue"]),
+            )
 
     for row in qded_rows:
         cur.execute(
@@ -617,10 +517,11 @@ def live_export(db: sqlite3.Connection, query, source: str) -> None:
     now = datetime.now(timezone.utc).isoformat()
     cur.execute("INSERT OR REPLACE INTO snapshot_meta (key, value) VALUES (?, ?)", ("exported_at", now))
     cur.execute("INSERT OR REPLACE INTO snapshot_meta (key, value) VALUES (?, ?)", ("source", source))
-    units_populated = "true" if units_by_channel else "false"
-    cur.execute("INSERT OR REPLACE INTO snapshot_meta (key, value) VALUES (?, ?)", ("units_populated", units_populated))
+    for key, value in (("units_populated", "true"), ("promotions_priced", json.dumps(priced)),
+                       ("platform", json.dumps(econ["platform"]))):
+        cur.execute("INSERT OR REPLACE INTO snapshot_meta (key, value) VALUES (?, ?)", (key, value))
     db.commit()
-    print(f"Live export complete: {len(revenue_rows)} channels, {len(ded_rows)} deduction rows.")
+    print(f"Live export complete: {len(econ["channels"])} channels, {len(ded_rows)} deduction rows.")
 
 
 # ── Entry point ───────────────────────────────────────────────────────────────
@@ -643,6 +544,8 @@ def main() -> None:
 
     with sqlite3.connect(DB_PATH) as db:
         db.executescript(SCHEMA)
+        if "trade_allowance" not in {r[1] for r in db.execute("PRAGMA table_info(channels)")}:  # a snapshot from before it
+            db.execute("ALTER TABLE channels ADD COLUMN trade_allowance REAL NOT NULL DEFAULT 0")
 
         if args.seed:
             seed_snapshot(db)

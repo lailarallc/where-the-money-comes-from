@@ -4,6 +4,7 @@ import { PlotChart } from '../../components/PlotChart'
 import { DataTable } from '../../components/DataTable'
 import { formatDollars, formatPercent, formatUnits } from '../../utils/format'
 import { displayLabel, displayName } from '../../utils/displayLabel'
+import { ALLOWANCE_TERM, BEFORE_ALLOWANCE_COLUMN, PROMO_TERM } from '../../utils/basis'
 import type { UseChannelSelectionReturn } from '../../hooks/useChannelSelection'
 import channelsData from '../../data/channels.json'
 import './Chapter1.css'
@@ -63,7 +64,7 @@ const VIEW_CONFIG: Record<
     xLabel: 'Contribution Dollars',
     tickFormat: formatDollars,
     framing: `The same data, reframed by what each channel actually leaves in the business. The ${displayLabel('Walmart')} drops from first in revenue to third in contribution, behind the ${displayLabel('Whole Foods')} and the ${displayLabel('Kroger')}. The retail leaders, not distributors, surface as the highest-contribution channels.`,
-    footnote: 'Contribution dollars = gross revenue minus COGS, every deduction (before dispute recoveries), promo costs and, for DTC, shipping, fees, refunds and chargebacks, then an assumed dispute labour cost. See How contribution is measured, at the end.',
+    footnote: `Contribution dollars = gross revenue minus COGS, ${ALLOWANCE_TERM}every deduction (before dispute recoveries), ${PROMO_TERM}and, for DTC, shipping, fees, refunds and chargebacks, then an assumed dispute labour cost. See How contribution is measured, at the end.`,
   },
   contribution_pct: {
     label: 'Contribution %',
@@ -237,6 +238,7 @@ export function Chapter1({ selection }: Chapter1Props) {
           { key: 'revenue', label: 'Gross Revenue', format: (v) => formatDollars(v as number) },
           { key: 'contribution_dollars', label: 'Contribution Dollars', format: (v) => formatDollars(v as number) },
           { key: 'contribution_margin_pct', label: 'Contribution Margin %', format: (v) => formatPercent(v as number) },
+          ...BEFORE_ALLOWANCE_COLUMN,
           { key: 'units_shipped', label: 'Units Shipped', format: (v) => formatUnits(v as number | null) },
           { key: 'contribution_per_unit', label: 'Contribution per Unit', format: (v) => v == null ? 'n/a' : formatDollars(v as number) },
         ]}

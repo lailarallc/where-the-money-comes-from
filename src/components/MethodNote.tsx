@@ -1,4 +1,5 @@
 import method from '../data/method.json'
+import { ALLOWANCE_TERM, COUNTS_ALLOWANCE, PROMO_IN_DATA, type Basis } from '../utils/basis'
 import './MethodNote.css'
 
 // Every figure is computed by scripts/01_extract_channel_data.py (build_method);
@@ -10,33 +11,55 @@ const points = (v: number) => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}`
 
 export function MethodNote() {
   const rows = method.bridge
+  const { margin_before_allowance_pct: before, canon_before_allowance_pct: companyBefore } = method as Basis
+  const recorded = Math.round(method.recorded_dispute_hours_3yr)
+  const assumed = Math.round(method.assumed_dispute_hours_3yr)
   return (
     <div className="method-note">
       <p className="method-note__prose prose">
-        Contribution is revenue minus cost of goods, every retailer and distributor deduction, promotional
-        spend, and, for direct-to-consumer, shipping and fulfilment, platform and payment fees, refunds and
+        Contribution is revenue minus cost of goods, {ALLOWANCE_TERM}every retailer and distributor deduction,
+        {PROMO_IN_DATA ? ' promotional spend,' : ''} and, for direct-to-consumer, shipping and fulfilment, platform and payment fees, refunds and
         chargebacks. It then subtracts dispute labour. Deductions are counted before any money recovered
         through disputes.
       </p>
+      {COUNTS_ALLOWANCE && (
+        <p className="method-note__prose prose">
+          The trade allowance is what retailers and distributors take off each order under their trade terms. The
+          margin is {method.margin_pct.toFixed(2)}% after it and {before?.toFixed(2)}% before it. Cost of goods is
+          the standard manufacturing cost, before inbound freight and overhead.
+          {PROMO_IN_DATA ? '' : ' What promotions cost is not in this data, so nothing is subtracted for it.'}
+        </p>
+      )}
       <p className="method-note__prose prose">
         Dispute labour is an assumption, not a recorded cost: {method.labour_hours_per_chargeback} hours at $
         {method.labour_rate} for every chargeback, whether or not it was disputed. Chapter 3 shows it as its
         own step. Across all channels, FY2024-2026, the margin is {method.margin_before_labour_pct.toFixed(2)}%
-        before it and {method.margin_pct.toFixed(2)}% after it. Recorded dispute hours in the data run higher: {Math.round(method.recorded_dispute_hours_3yr).toLocaleString('en-US')} hours across all
-        channels over FY2024-2026, in an earlier pull of the data, against{' '}
-        {Math.round(method.assumed_dispute_hours_3yr).toLocaleString('en-US')} assumed here. Labour here is
-        therefore likely understated.
+        before it and {method.margin_pct.toFixed(2)}% after it. Recorded dispute hours in the data run{' '}
+        {recorded > assumed ? 'higher' : 'lower'}: {recorded.toLocaleString('en-US')} hours across all
+        channels over FY2024-2026{COUNTS_ALLOWANCE ? '' : ', in an earlier pull of the data'}, against{' '}
+        {assumed.toLocaleString('en-US')} assumed here. Labour here is
+        therefore likely {recorded > assumed ? 'understated' : 'overstated'}.
       </p>
       <p className="method-note__prose prose">
         Figures were built from the {method.data_copy_date} data copy and not re-checked against the
         live database.
       </p>
-      <p className="method-note__prose prose">
-        The Cinderhaven canon reports a commercial contribution margin of {method.canon_pct}%. It nets
-        dispute recoveries, subtracts chargeback dollars and counts no labour. The bridge below, in
-        three-year totals, accounts for the difference. The last adjusting line could not be split further
-        from the data this piece holds.
-      </p>
+      {COUNTS_ALLOWANCE ? (
+        <p className="method-note__prose prose">
+          Cinderhaven's company margin is {method.canon_pct.toFixed(2)}% after the trade allowance and{' '}
+          {companyBefore?.toFixed(2)}% before the retailers' and distributors' share of it. It adds money recovered
+          through disputes, subtracts chargeback dollars, counts no labour, and includes small accounts and
+          Amazon. The bridge below, in three-year totals, goes from this piece to that figure. Points are of the
+          company's revenue, and anything left over has its own line.
+        </p>
+      ) : (
+        <p className="method-note__prose prose">
+          The Cinderhaven canon reports a commercial contribution margin of {method.canon_pct}%. It nets
+          dispute recoveries, subtracts chargeback dollars and counts no labour. The bridge below, in
+          three-year totals, accounts for the difference. The last adjusting line could not be split further
+          from the data this piece holds.
+        </p>
+      )}
       <table className="method-note__table">
         <thead>
           <tr>

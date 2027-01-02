@@ -5,6 +5,7 @@ import { WaterfallChart } from './WaterfallChart'
 import { DataTable } from '../../components/DataTable'
 import { formatDollars, formatPercent } from '../../utils/format'
 import { displayName } from '../../utils/displayLabel'
+import { ALLOWANCE_TERM, BEFORE_ALLOWANCE_COLUMN, PROMO_TERM, type ChannelAllowance } from '../../utils/basis'
 import type { UseChannelSelectionReturn } from '../../hooks/useChannelSelection'
 import channelsData from '../../data/channels.json'
 import deductionsData from '../../data/deductions.json'
@@ -37,7 +38,9 @@ type DeductionsKey = keyof typeof deductionsData
 function labourMarginLine(channel: string): string {
   const row = channelsData.find((c) => c.channel === channel)
   if (!row) return ''
-  return `${displayName(channel)}: ${formatPercent(row.contribution_margin_before_labour_pct)} margin before assumed dispute labour, ${formatPercent(row.contribution_margin_pct)} after`
+  const beforeAllowance = (row as ChannelAllowance).contribution_margin_before_allowance_pct
+  const allowance = beforeAllowance == null ? '' : `, against ${formatPercent(beforeAllowance)} before the trade allowance`
+  return `${displayName(channel)}: ${formatPercent(row.contribution_margin_before_labour_pct)} margin before assumed dispute labour, ${formatPercent(row.contribution_margin_pct)} after${allowance}`
 }
 
 function getDeductionSteps(channel: string) {
@@ -164,8 +167,8 @@ export function Chapter3({ selection }: Chapter3Props) {
       </div>
 
       <p className="ch3-footnote prose">
-        Contribution dollars = gross revenue minus all deductions (before dispute recoveries), COGS, promo
-        costs, DTC shipping, fees, refunds and chargebacks, and dispute labour. Dispute labour is an
+        Contribution dollars = gross revenue minus all deductions (before dispute recoveries), COGS, {ALLOWANCE_TERM}{PROMO_TERM}
+        DTC shipping, fees, refunds and chargebacks, and dispute labour. Dispute labour is an
         assumption: 1.5 hours at $35 for every chargeback, disputed or not. Source: Cinderhaven FY2024-2026
         channel P&amp;L.
       </p>
@@ -177,6 +180,7 @@ export function Chapter3({ selection }: Chapter3Props) {
           { key: 'contribution_dollars', label: 'Contribution Dollars', format: (v) => formatDollars(v as number) },
           { key: 'contribution_margin_before_labour_pct', label: 'Margin before labour', format: (v) => formatPercent(v as number) },
           { key: 'contribution_margin_pct', label: 'Margin after assumed labour', format: (v) => formatPercent(v as number) },
+          ...BEFORE_ALLOWANCE_COLUMN,
         ]}
         data={sortedByContribution as Record<string, unknown>[]}
       />

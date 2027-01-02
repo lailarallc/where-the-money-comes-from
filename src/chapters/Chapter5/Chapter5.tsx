@@ -4,9 +4,17 @@ import { PlotChart } from '../../components/PlotChart'
 import { DataTable } from '../../components/DataTable'
 import { formatDollars } from '../../utils/format'
 import { displayLabel, relabelText } from '../../utils/displayLabel'
+import { BasisNote } from '../../components/BasisNote'
 import './Chapter5.css'
 
 const { capital_allocation } = scenariosData
+
+type WithAllowance = { margin_before_allowance_pct?: number }
+const retailBefore = (capital_allocation.retailer as WithAllowance).margin_before_allowance_pct
+const distributionBefore = (capital_allocation.distributor as WithAllowance).margin_before_allowance_pct
+const beforeAllowanceDetail = retailBefore != null && distributionBefore != null
+  ? `Before it, retail keeps ${(retailBefore * 100).toFixed(1)}% and distribution ${(distributionBefore * 100).toFixed(1)}%.`
+  : undefined
 
 const scenarioBars = [
   {
@@ -125,6 +133,8 @@ export function Chapter5() {
         Regional Group. Distribution scenario blends {['UNFI', 'KeHE'].map(displayLabel).join(', ')}, and {displayLabel('DPI Northwest')}. Figures are based on Cinderhaven's FY2024-2026 channel
         P&amp;L data.
       </p>
+
+      <BasisNote detail={beforeAllowanceDetail} />
 
       {/* Screen-reader data table */}
       <DataTable

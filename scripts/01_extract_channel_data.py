@@ -9,16 +9,19 @@ Output shape per channel:
   channel            str   — display name
   channel_type       str   — 'retailer' | 'distributor' | 'dtc'
   revenue            float — gross revenue
-  contribution_dollars  float — revenue - cogs - deductions - promo - dispute labour
+  contribution_dollars  float — revenue - cogs - trade allowance - deductions - promo - dispute labour
   contribution_margin_pct  float — contribution / revenue
   dispute_labour_dollars  float — assumed dispute labour (1.5 h x $35 per chargeback)
   contribution_margin_before_labour_pct  float — margin before that assumption
+  trade_allowance_dollars, contribution_margin_before_allowance_pct — only when the data has an allowance
 
 Contribution definition R (owner ruling 2026-12-05), shared with
 channel-profitability-analysis: deductions are gross, BEFORE dispute
 recoveries; for DTC they are shipping and fulfilment, platform and payment
 fees, refunds and chargebacks. Also writes src/data/method.json: totals before
-and after the labour assumption and a bridge to the canon's 49.01%.
+and after the labour assumption and a bridge to the company margin. Since
+2027-01-01 the margin counts the trade allowance (owner), with the figure before
+it beside it.
   units_shipped      int | null — null until live export populates units_sold
   contribution_per_unit  float | null — null until units_shipped is populated
 """
@@ -27,6 +30,9 @@ import json
 import sqlite3
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import channel_economics
 
 ROOT = Path(__file__).resolve().parent.parent
 DB_PATH = ROOT / "data" / "snapshot.db"
@@ -68,7 +74,7 @@ def load_channels(db: sqlite3.Connection) -> list[dict]:
     cur = db.cursor()
     cur.execute("""
         SELECT channel, channel_type, gross_revenue, cogs_amount,
-               total_deductions, promo_costs, overhead_cost, units_sold
+               total_deductions, promo_costs, trade_allowance, overhead_cost, units_sold
         FROM channels
         ORDER BY gross_revenue DESC
     """)
@@ -84,6 +90,7 @@ def compute(row: dict) -> dict:
     contribution = round(
         revenue
         - row["cogs_amount"]
+        - row["trade_allowance"]
         - row["total_deductions"]
         - row["promo_costs"]
         - row["overhead_cost"],
@@ -96,6 +103,7 @@ def compute(row: dict) -> dict:
     units = row["units_sold"]
     per_unit = round(contribution / units, 2) if (units and units > 0) else None
 
+    allowance = row["trade_allowance"]
     return {
         "channel": row["channel"],
         "channel_type": row["channel_type"],
@@ -106,6 +114,26 @@ def compute(row: dict) -> dict:
         "contribution_margin_before_labour_pct": before_labour_pct,
         "units_shipped": units,
         "contribution_per_unit": per_unit,
+        **({"trade_allowance_dollars": allowance,
+            "contribution_margin_before_allowance_pct": round((contribution + allowance) / revenue, 4)} if allowance else {}),
+    }
+
+
+def company_method(method: dict, data: list[dict], platform: dict, promo_in_data: bool, pulled_on: str) -> dict:
+    """The same note on data that carries the trade allowance: the basis, the figure before it, and a bridge the platform's
+    own margin table closes."""
+    allowance = round(sum(c.get("trade_allowance_dollars", 0) for c in data), 2)
+    bridge = channel_economics.bridge(method["contribution"], method["labour"], platform)
+    return {
+        **method,
+        "trade_allowance": allowance,
+        "margin_before_allowance_pct": round((method["contribution"] + allowance) / method["revenue"] * 100, 2),
+        "promo_in_data": promo_in_data,
+        "recorded_dispute_hours_3yr": platform["recorded_hours"],
+        "data_copy_date": pulled_on,
+        "canon_pct": bridge[-1]["pts"],
+        "canon_before_allowance_pct": round(platform["before_allowance"] / platform["revenue"] * 100, 2),
+        "bridge": bridge,
     }
 
 
@@ -182,6 +210,7 @@ def main() -> None:
 
     with sqlite3.connect(DB_PATH) as db:
         rows = load_channels(db)
+        meta = {r["key"]: r["value"] for r in db.execute("SELECT key, value FROM snapshot_meta")}
 
     data = [compute(r) for r in rows]
     reconcile(data)
@@ -200,8 +229,11 @@ def main() -> None:
         json.dump(data, f, indent=2)
     print(f"Written: {OUT_PATH} ({len(data)} channels)")
 
+    method = build_method(data)
+    if "platform" in meta:
+        method = company_method(method, data, json.loads(meta["platform"]), json.loads(meta["promotions_priced"]), meta["exported_at"][:10])
     with open(METHOD_PATH, "w") as f:
-        json.dump(build_method(data), f, indent=2)
+        json.dump(method, f, indent=2)
     print(f"Written: {METHOD_PATH}")
 
 
