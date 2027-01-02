@@ -111,3 +111,10 @@ def test_a_sold_size_with_no_cost_stops_the_export():
         return [{**r, "lines_with_no_cost": "1"} for r in rows] if sql == ECON.CHANNELS else rows
     with pytest.raises(ValueError, match="no standard cost"):
         ECON.read(missing)
+
+
+def test_the_two_tools_share_one_reading():
+    """The same file sits in channel-profitability-analysis; its own test holds the same hash."""
+    import hashlib
+    text = (SCRIPTS / "channel_economics.py").read_text(encoding="utf-8")
+    assert hashlib.sha256(text.encode()).hexdigest()[:16] == "0d3e628a2ccd7fc9"
