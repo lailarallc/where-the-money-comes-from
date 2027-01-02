@@ -33,7 +33,7 @@ const ranked = (rows: ChannelRow[], key: (c: ChannelRow) => number) => [...rows]
 const list = (names: string[]) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`)
 const the = (c: ChannelRow) => `the ${displayLabel(c.channel)}`
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
-/** A share of revenue, and the gap between two of them, to one decimal: the gap is of the figures shown, so they add up. */
+/** A share of revenue, to one decimal. */
 const pct = (share: number) => (share * 100).toFixed(1)
 const units = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)} million` : `${(Math.round(n / 1000) * 1000).toLocaleString('en-US')}`)
 
@@ -47,7 +47,8 @@ export function findings(d: PageData) {
 
   const retail = pct(d.retailMargin)
   const distribution = pct(d.distributionMargin)
-  const gap = (Number(retail) - Number(distribution)).toFixed(1)
+  // In whole points: a decimal would disagree with either the two rounded margins or the dollars per $1M beside them.
+  const gap = `about ${Math.round((d.retailMargin - d.distributionMargin) * 100)}`
 
   // Deductions, fines and chargebacks as a share of revenue, by kind of partner.
   const rate = (type: string) => {
@@ -85,7 +86,7 @@ export function findings(d: PageData) {
         ? ` But it keeps ${pct(biggest.contribution_margin_pct)}% of its revenue, and ${marginPlace} other channel${marginPlace > 1 ? 's keep' : ' keeps'} more.` : ''}`)
       + (byDollars.slice(0, 3).every((c) => c.channel_type === 'retailer')
         ? ' The retail leaders, not distributors, surface as the highest-contribution channels.' : ''),
-    centsGap: `Retail channels earn about ${retail} cents per revenue dollar. Distributors earn ${distribution} cents. The ${gap}-point gap is structural: distributors buy at lower wholesale prices, so manufacturing cost consumes a larger share of every dollar.`,
+    centsGap: `Retail channels earn about ${retail} cents per revenue dollar. Distributors earn ${distribution} cents. The gap, ${gap} points, is structural: distributors buy at lower wholesale prices, so manufacturing cost consumes a larger share of every dollar.`,
     perUnitBottom: distributorsLowest
       ? `All ${['zero', 'one', 'two', 'three', 'four'][distributors] ?? distributors} distributor channels sit at the bottom.`
       : `${capital(the(perUnit[0]).replace('the DTC', 'DTC'))} sits at the bottom.`,

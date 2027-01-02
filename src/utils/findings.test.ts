@@ -12,12 +12,12 @@ const taken = (type: string, amount: number) => ({
   type, steps: [{ label: 'Gross Revenue', value: 100 }, { label: 'Trade Allowance', value: -15 }, { label: 'Chargebacks', value: -amount },
     { label: 'Net Revenue', value: 0, is_subtotal: true }, { label: 'COGS', value: -40 }],
 })
-// The biggest channel leads on dollars, one channel keeps more of each, and distribution's deductions are close to retail's.
+// Every number here is made up. The biggest channel leads on dollars, one channel keeps more of each, and distribution's deductions are close to retail's.
 const now: PageData = {
   channels: [row('Walmart', 'retailer', 100, 0.3, 1.2), row('Kroger', 'retailer', 50, 0.4, 1.1), row('Costco', 'retailer', 49, 0.2, 3),
     row('UNFI', 'distributor', 20, 0.25, 0.9), row('DTC', 'dtc', 5, 0.1, 1.5)],
   deductions: { Walmart: taken('retail', 5), UNFI: taken('distributor', 1) },
-  retailMargin: 0.3264, distributionMargin: 0.2644, zeroAtUnits: 8_600_000,
+  retailMargin: 0.7004, distributionMargin: 0.6096, zeroAtUnits: 12_000_000,
 }
 const change = (over: Partial<PageData>) => findings({ ...now, ...over })
 
@@ -53,17 +53,17 @@ describe('the sentences follow the data', () => {
     expect(change({ channels: [...now.channels.slice(0, 4), row('DTC', 'dtc', 5, 0.1, 0.1)] }).perUnitBottom).toBe('DTC sits at the bottom.')
   })
 
-  it('the gap is the difference of the two figures shown', () => {
+  it('the gap is given in whole points, so it agrees with the dollars per $1M', () => {
     const f = findings(now)
-    expect(f.marginGap).toBe('The blended gap is 6.2 margin points: 32.6% retail versus 26.4% distribution.')
-    expect(f.centsGap).toContain('The 6.2-point gap')
-    expect(f.retailWins).toContain('6.2 more cents')
-    expect(f.retailEdge).toBe('$62,000')
+    expect(f.marginGap).toBe('The blended gap is about 9 margin points: 70.0% retail versus 61.0% distribution.')
+    expect(f.centsGap).toContain('The gap, about 9 points, is structural')
+    expect(f.retailWins).toContain('about 9 more cents')
+    expect(f.retailEdge).toBe('$91,000')
   })
 
   it('volume reads in thousands below a million and in millions above it', () => {
     expect(findings(now).scaleTrap).toContain('roughly 3.0 million units a year')
-    expect(findings(now).scaleTrap).toContain('near 8.6 million units a year, about 2.9 times current volume')
+    expect(findings(now).scaleTrap).toContain('near 12.0 million units a year, about 4.0 times current volume')
     const small = { ...now.channels[0], units_shipped: 2_801_000 }
     expect(change({ channels: [small, ...now.channels.slice(1)] }).scaleTrap).toContain('roughly 934,000 units a year')
   })
