@@ -78,7 +78,8 @@ def test_chargebacks_come_off_as_their_own_line_and_leave_the_bridge(built):
     channels, deductions = WATERFALL.load_data(db)
     steps = WATERFALL.build_waterfall("Walmart", channels["Walmart"], deductions["Walmart"])
     assert next(s["value"] for s in steps if s["label"] == "Chargebacks") == -20
-    assert not any("chargeback" in r["label"].lower() for r in method["bridge"])  # both margins take them off, so no step
+    # both margins take the dollars off, so no step; the assumed labour on them is the one row that may name them
+    assert [r["label"][:30] for r in method["bridge"] if "chargeback" in r["label"].lower()] == ["Add back labour on chargebacks"]
 
 
 def test_a_promotion_with_no_cost_is_said_to_be_missing(built):
@@ -146,4 +147,4 @@ def test_the_two_tools_share_one_reading():
     """The same file sits in channel-profitability-analysis; its own test holds the same hash."""
     import hashlib
     text = (SCRIPTS / "channel_economics.py").read_text(encoding="utf-8")
-    assert hashlib.sha256(text.encode()).hexdigest()[:16] == "8b7b9832dcda91b8"
+    assert hashlib.sha256(text.encode()).hexdigest()[:16] == "1056a78daf585ce4"
