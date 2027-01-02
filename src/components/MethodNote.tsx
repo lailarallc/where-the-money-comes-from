@@ -7,7 +7,7 @@ import './MethodNote.css'
 
 const dollars = (v: number) =>
   `${Math.round(v) < 0 ? '−' : ''}$${Math.abs(Math.round(v)).toLocaleString('en-US')}`
-const points = (v: number) => `${Math.round(v) < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}`
+const points = (v: number) => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}`
 
 export function MethodNote() {
   const rows = method.bridge
